@@ -18,4 +18,4 @@ Expand coverage without weakening upstream provenance, applicable license, integ
 
 C/C++を重視した名称・版識別、歴代参照データ、静的リンク・改変・部分利用に対する検証、独立正解による定量評価、安全な観測資料の取り込み、製品影響とVEXの根拠追跡、各言語／レジストリの収録拡充を優先します。日英資料を維持し、未検証結果は検証済み扱いしません。
 
-[Public feedback](../../../issues) is welcome.
+[Public feedback](https://github.com/yuichi1974/VulnWatch/issues) is welcome.
