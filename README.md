@@ -1,6 +1,6 @@
 # VulnWatch — One-stop platform for product cybersecurity
 
-[日本語](README.ja.md) | **[Try VulnWatch](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/en)** | [User guide](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [Technical specification](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?lang=en) | [Feedback](../../issues)
+[日本語](README.ja.md) | **[Try VulnWatch](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/en)** | [User guide](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [Technical specification](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?lang=en) | [Feedback](https://github.com/yuichi1974/VulnWatch/issues)
 
 VulnWatch is an independently developed web application for product cybersecurity and PSIRT workflows, with medical devices, IVD and embedded systems in mind.
 
@@ -50,6 +50,6 @@ Open the [official English site](https://vulnwatch-psirt-16.twiggyginger9.chatgp
 
 This is a **public documentation and feedback repository**, not a source-code distribution. VulnWatch is a personal development project by Yuichi Ishikawa; development is ongoing. No production credentials, proprietary implementation, private development records or customer data are published here. The application is not represented as a certified product or as equivalent to commercial SCA/SAST tools.
 
-Suggestions, reproducible non-sensitive observations and documentation corrections are welcome in [Issues](../../issues). Do not post confidential SBOMs, source code, credentials, production identifiers or exploitable vulnerability details. See [feedback guidance](CONTRIBUTING.md).
+Suggestions, reproducible non-sensitive observations and documentation corrections are welcome in [Issues](https://github.com/yuichi1974/VulnWatch/issues). Do not post confidential SBOMs, source code, credentials, production identifiers or exploitable vulnerability details. See [feedback guidance](CONTRIBUTING.md).
 
 © 2026 Yuichi Ishikawa. All rights reserved. Third-party data and software remain subject to their respective licenses.
