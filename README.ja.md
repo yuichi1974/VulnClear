@@ -1,6 +1,6 @@
 # VulnWatch — 製品サイバーセキュリティ向けワンストッププラットフォーム
 
-[English](README.md) | **[公式サイト](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/)** | [利用ガイド](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [機能仕様書](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification) | [ご意見・Issues](../../issues)
+[English](README.md) | **[公式サイト](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/)** | [利用ガイド](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [機能仕様書](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification) | [ご意見・Issues](https://github.com/yuichi1974/VulnWatch/issues)
 
 製品サイバーセキュリティに従事する中で、ソースコードからSBOMを作るなら同時に静的解析や実行時の観測資料も扱い、そのまま脆弱性管理につなげたいと考えてきました。製品影響評価には、設計仕様書、ビルド資料、MDS2、ハードニング設定、通信構成、ソースコードなどの根拠も必要です。さらに評価結果をVEXとして提供するところまで、一つの仕組みで支援できるはずです。
 
@@ -48,6 +48,6 @@ VulnWatchはこの考え方を形にした、医療機器・IVD・組み込み�
 
 このリポジトリは石川有一による個人開発プロジェクトの**紹介・公開資料・フィードバック専用**です。ソースコード、非公開開発資料、本番認証情報は公開していません。開発中のため、検証範囲と未検証部分を区別して公開します。
 
-[Issues](../../issues)で機能提案・非機密の再現情報・文書修正を受け付けます。機密SBOM、ソース、資格情報、悪用可能な脆弱性詳細は投稿しないでください。[投稿ガイド](CONTRIBUTING.md)もご確認ください。
+[Issues](https://github.com/yuichi1974/VulnWatch/issues)で機能提案・非機密の再現情報・文書修正を受け付けます。機密SBOM、ソース、資格情報、悪用可能な脆弱性詳細は投稿しないでください。[投稿ガイド](CONTRIBUTING.md)もご確認ください。
 
 © 2026 Yuichi Ishikawa. All rights reserved. 第三者データ・ソフトウェアには各ライセンスが適用されます。
