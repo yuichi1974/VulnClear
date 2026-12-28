@@ -6,6 +6,22 @@
 
 VulnWatchはこの考え方を形にした、医療機器・IVD・組み込み機器を含む製品セキュリティ／PSIRT向けの個人開発Webアプリです。
 
+## 実際の操作画面とデモ
+
+**[▶ 公開デモを試す](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/)** · **[実画面7枚付きデモガイド（日英）](docs/demo.md#日本語の操作手順)**
+
+機密資料やソースコードは不要です。内蔵の架空サンプルSBOMを利用し、製品・構成管理からCVE照合、製品影響評価、報告書、VEX案まで確認できます。
+
+![公開サイトの実画面（2026年12月28日撮影・英語版）](docs/01-home.jpg)
+
+| 製品・構成一覧 | CVE候補照合 |
+| --- | --- |
+| [![架空のサンプル製品一覧](docs/07-products.jpg)](docs/demo.md#3-explore-product-and-component-views) | [![脆弱性候補と版条件の画面](docs/03-matching.jpg)](docs/demo.md#4-match-vulnerabilities) |
+| **製品影響・レポート** | **VEX案** |
+| [![要確認の評価レポート案](docs/05-report.jpg)](docs/demo.md#6-review-the-report-draft) | [![CycloneDX VEX案](docs/06-vex.jpg)](docs/demo.md#7-review-the-vex-draft) |
+
+2026年12月28日に公開英語UIで撮影した実画面です。架空の製品・資料を用いた操作記録であり、実製品への影響を確定したものではありません。実測値・操作範囲は[デモガイド](docs/demo.md)をご覧ください。
+
 ## 主な機能
 
 - ソースコード・バイナリからのコンポーネント識別、SBOMの取り込み・作成、設計・ビルド資料との突合
