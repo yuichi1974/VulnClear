@@ -1,10 +1,26 @@
 # VulnWatch — One-stop platform for product cybersecurity
 
-[日本語](README.ja.md) | **[Try VulnWatch](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/en)** | [User guide](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [Technical specification](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?lang=en) | [Feedback](https://github.com/yuichi1974/VulnWatch/issues)
+[日本語](README.ja.md) | **[Try VulnWatch](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/en)** | [User guide](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide?lang=en) | [Technical specification](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?lang=en) | [Feedback](https://github.com/yuichi1974/VulnWatch/issues)
 
 VulnWatch is an independently developed web application for product cybersecurity and PSIRT workflows, with medical devices, IVD and embedded systems in mind.
 
 When creating an SBOM from source or binaries, why not bring static analysis and runtime evidence into the same workflow? When the SBOM is ready, why not use it directly for vulnerability management? Product impact also requires design documents, build information, MDS2, hardening and software evidence. Finally, the assessed result should flow into a VEX draft. VulnWatch brings these steps together rather than treating them as disconnected tools.
+
+## See VulnWatch in action
+
+**[▶ Try the live demo](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/en)** · **[Step-by-step walkthrough with 7 real screenshots](docs/demo.md)**
+
+Start with the built-in fictional SBOMs — no source code or proprietary input required. Follow component identification and inventory → CVE matching → evidence-based product impact → analysis report → CycloneDX VEX draft.
+
+![Live English VulnWatch home page, captured 28 Dec 2026 JST](docs/01-home.jpg)
+
+| Product inventory | Vulnerability matching |
+| --- | --- |
+| [![Fictional products and component inventory](docs/07-products.jpg)](docs/demo.md#3-explore-product-and-component-views) | [![CVE candidates and version conditions](docs/03-matching.jpg)](docs/demo.md#4-match-vulnerabilities) |
+| **Product impact and reporting** | **VEX draft** |
+| [![Assessment report draft with review status](docs/05-report.jpg)](docs/demo.md#6-review-the-report-draft) | [![CycloneDX VEX draft workflow](docs/06-vex.jpg)](docs/demo.md#7-review-the-vex-draft) |
+
+Captured from the public English UI on 28 December 2026 JST. All sample products and evidence are fictional; candidate counts do not establish real-product impact. Review the [walkthrough](docs/demo.md) for the exact observed results, scope and limitations.
 
 ## What you can explore
 
