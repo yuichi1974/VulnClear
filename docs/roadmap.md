@@ -1,6 +1,6 @@
 # Roadmap / ロードマップ
 
-This is a public, directional roadmap, not a release-date commitment. Current behavior and verified scope are described in the [live specification](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?lang=en) and [validation notes](validation.md).
+This is a public, directional roadmap, not a release-date commitment. Current behavior and verified scope are described in the [live specification](https://vulnclear.com/specification?lang=en) and [validation notes](validation.md).
 
 ## Priorities
 
