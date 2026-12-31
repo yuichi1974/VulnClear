@@ -72,4 +72,4 @@ The numbers are a dated UI observation, not an independent accuracy benchmark or
 
 上記は公開サンプルを用いた実操作の記録です。実製品の脆弱性や安全性を確定したものではなく、ファイル出力・最終承認は実施していません。機密資料や非公開ソースを投稿しないでください。
 
-[公開利用ガイド](https://vulnclear.com/guide) · [機能仕様](https://vulnclear.com/specification) · [検証結果](validation.md) · [Public feedback](https://github.com/yuichi1974/VulnWatch/issues)
+[公開利用ガイド](https://vulnclear.com/guide) · [機能仕様](https://vulnclear.com/specification) · [検証結果](validation.md) · [Public feedback](https://github.com/yuichi1974/VulnClear/issues)
