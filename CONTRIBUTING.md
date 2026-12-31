@@ -1,6 +1,6 @@
 # Public feedback / フィードバック
 
-Thank you for trying VulnWatch. This is a documentation and feedback repository; implementation source is not distributed here.
+Thank you for trying VulnClear. This is a documentation and feedback repository; implementation source is not distributed here.
 
 Use [Issues](https://github.com/yuichi1974/VulnWatch/issues) for feature proposals, documentation corrections and reproducible non-sensitive observations. Please include the public page, observed application version, expected and actual behavior, language/ecosystem, and non-confidential test conditions. Separate confirmed facts from hypotheses and remove identifying or proprietary data.
 
