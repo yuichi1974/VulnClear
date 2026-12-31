@@ -1,14 +1,16 @@
-# VulnWatch — 製品サイバーセキュリティ向けワンストッププラットフォーム
+# VulnClear — 製品サイバーセキュリティを、ワンストップで。
 
-[English](README.md) | **[公式サイト](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/)** | [利用ガイド](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [機能仕様書](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification) | [ご意見・Issues](https://github.com/yuichi1974/VulnWatch/issues)
+[English](README.md) | **[公式サイト](https://vulnclear.com/)** | [利用ガイド](https://vulnclear.com/guide) | [機能仕様書](https://vulnclear.com/specification) | [ご意見・Issues](https://github.com/yuichi1974/VulnWatch/issues)
 
 製品サイバーセキュリティに従事する中で、ソースコードからSBOMを作るなら同時に静的解析や実行時の観測資料も扱い、そのまま脆弱性管理につなげたいと考えてきました。製品影響評価には、設計仕様書、ビルド資料、MDS2、ハードニング設定、通信構成、ソースコードなどの根拠も必要です。さらに評価結果をVEXとして提供するところまで、一つの仕組みで支援できるはずです。
 
-VulnWatchはこの考え方を形にした、医療機器・IVD・組み込み機器を含む製品セキュリティ／PSIRT向けの個人開発Webアプリです。
+VulnClearはこの考え方を形にした、医療機器・IVD・組み込み機器を含む製品セキュリティ／PSIRT向けの個人開発Webアプリです。
 
 ## 実際の操作画面とデモ
 
-**[▶ 公開デモを試す](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/)** · **[実画面7枚付きデモガイド（日英）](docs/demo.md#日本語の操作手順)**
+2026年12月28日撮影の実画面は旧名称のまま、記録として保持しています。
+
+**[▶ 公開デモを試す](https://vulnclear.com/)** · **[実画面7枚付きデモガイド（日英）](docs/demo.md#日本語の操作手順)**
 
 機密資料やソースコードは不要です。内蔵の架空サンプルSBOMを利用し、製品・構成管理からCVE照合、製品影響評価、報告書、VEX案まで確認できます。
 
@@ -53,14 +55,14 @@ VulnWatchはこの考え方を形にした、医療機器・IVD・組み込み�
 - [技術仕様（概要）](docs/technical-specification.md)
 - [性能・試験結果・制約](docs/validation.md)
 - [ロードマップ](docs/roadmap.md)
-- [公開データ収録状況](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/coverage)
+- [公開データ収録状況](https://vulnclear.com/coverage)
 - [日本語の詳細仕様・過去の検証記録](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?archive=ja#chapter-18)
 
 公開済み試験には、同一npmロックファイルの版付きPURL 878件一致、OSV由来の陽性924対中913対の候補取得、合成12,000レコード比較で6回平均約402ms（通信・描画除外）などがあります。限定試験や過去版の結果であり、商用製品との同等性や製品影響評価の全般的な精度を示すものではありません。
 
 ## 試してみる
 
-[公式サイト](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/)のサンプルSBOMから操作できます。独自の評価には機密情報を含まない入力をご使用ください。詳細な仕様・検証範囲は公開ガイドをご確認ください。
+[公式サイト](https://vulnclear.com/)のサンプルSBOMから操作できます。独自の評価には機密情報を含まない入力をご使用ください。詳細な仕様・検証範囲は公開ガイドをご確認ください。
 
 このリポジトリは石川有一による個人開発プロジェクトの**紹介・公開資料・フィードバック専用**です。ソースコード、非公開開発資料、本番認証情報は公開していません。開発中のため、検証範囲と未検証部分を区別して公開します。
 
