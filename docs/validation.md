@@ -30,7 +30,7 @@ Historical results apply only to the versions, inputs and settings in their publ
 
 Retrieved growth indicators dated 28 Dec 2026 JST: C/C++ public source fingerprints **2,315,677**; historical reference versions **20,655**; reference repositories **634**; package names **8,320,254**; versions **20,957,397**; artifact fingerprints **2,588,237**; CVE records **433,716**.
 
-Do not add these heterogeneous metrics or infer full identification coverage. Candidate counts, independently acquired data, validated/public entries and production net additions are different metrics. See the [live site](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/) for subsequent observations.
+Do not add these heterogeneous metrics or infer full identification coverage. Candidate counts, independently acquired data, validated/public entries and production net additions are different metrics. See the [live site](https://vulnclear.com/) for subsequent observations.
 
 ## What still needs validation / 未検証範囲
 
