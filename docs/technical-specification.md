@@ -1,6 +1,6 @@
 # Technical specification / 技術仕様
 
-This overview summarizes the [public specification](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification) ([English](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification?lang=en)); the live specification is authoritative. No implementation source is included.
+This overview summarizes the [public specification](https://vulnclear.com/specification) ([English](https://vulnclear.com/specification?lang=en)); the live specification is authoritative. No implementation source is included.
 
 | Workflow stage | Scope |
 |---|---|
@@ -22,4 +22,4 @@ This overview summarizes the [public specification](https://vulnwatch-psirt-16.t
 
 構成・脆弱性・製品資料・静的解析・受動観測の根拠を統合し、製品影響評価から報告・VEX案を支援します。公開版は通常の資料照合を端末内で行い、生成AIに依存しない再現性を目指します。候補／確定／保留／未対応を区別し、実機影響と資料上の知見を混同しません。
 
-[最新の日本語仕様](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/specification) | [公開ガイド](https://vulnwatch-psirt-16.twiggyginger9.chatgpt.site/guide) | [Validation](validation.md)
+[最新の日本語仕様](https://vulnclear.com/specification) | [公開ガイド](https://vulnclear.com/guide) | [Validation](validation.md)
