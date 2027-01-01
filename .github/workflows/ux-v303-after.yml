@@ -1,0 +1,67 @@
+name: v303 independent UX readback
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/ux-v303-after.yml']
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk && python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: |
+          python3 - <<'PY'
+          import base64,json
+          from playwright.sync_api import sync_playwright
+          def shot(page,lang,w,route):
+           s=base64.b64encode(page.screenshot(type='jpeg',quality=48)).decode()
+           for i in range(0,len(s),4000):print('VC_UX_IMAGE',lang,w,route,i//4000,s[i:i+4000])
+          with sync_playwright() as p:
+           b=p.chromium.launch()
+           for lang in ('ja','en'):
+            en=lang=='en'
+            for w,h in ((390,844),(768,1024),(1280,900)):
+             c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1)
+             page=c.new_page()
+             for route in ('home','search','products'):
+              path=('/en' if en else '/') if route=='home' else (('/en/search' if en else '/search') if route=='search' else '/products'+('?lang=en' if en else ''))
+              page.goto('https://vulnclear.com'+path,wait_until='domcontentloaded')
+              if route=='home':
+               page.locator('.vc-engine-number').wait_for()
+               assert page.locator('.vc-engine-number').inner_text().strip()=='13'
+               assert 'v303' in page.locator('body').inner_text()
+              if route=='search':
+               page.get_by_role('button',name='Watchlist' if en else '重点監視',exact=True).first.click()
+               assert not page.get_by_role('button',name='Healthcare' if en else '医療・IVD',exact=True).count()
+              if route=='products':
+               page.locator('#vc-task-heading').wait_for()
+               assert page.locator('.vc-task-grid > *').count()==6
+               assert not page.locator('#vc-saved-work').evaluate('(x)=>x.open')
+               assert page.locator('.vc-step-select').is_visible()==(w<=1000)
+              page.wait_for_timeout(400)
+              size=page.evaluate('({w:innerWidth,scroll:document.documentElement.scrollWidth})')
+              assert size['scroll']<=w+1,(route,lang,w,size)
+              print('VC_AFTER',lang,w,route,size)
+              shot(page,lang,w,route)
+              if route=='search' and w==390:
+               sel=page.get_by_role('combobox',name='Industry' if en else '対象業界')
+               for mode in ['medical','ivd','finance','general']:
+                sel.select_option(mode); page.wait_for_timeout(200)
+                assert sel.input_value()==mode
+                assert not page.get_by_role('button',name='Healthcare' if en else '医療・IVD',exact=True).count()
+               page.reload();sel=page.get_by_role('combobox',name='Industry' if en else '対象業界')
+               sel.wait_for(); assert sel.input_value()=='general'
+              if route=='products' and w==390:
+               # Actual native chooser requests: no real files transmitted.
+               for name in ['Import an existing SBOM' if en else '既存のSBOMを読み込む','Source, binary or container' if en else 'ソース・実行ファイル・コンテナ']:
+                with page.expect_file_chooser(timeout=10000) as event: page.get_by_role('button',name=name,exact=False).first.click()
+                assert event.value.element.get_attribute('type')=='file'
+               page.locator('.vc-task-grid a').first.click()
+               assert 'trial=input' in page.url
+               page.get_by_role('textbox').first.wait_for()
+               print('VC_DIRECT_INPUT',lang,'two file chooser events and Excel route')
+             c.close()
+           b.close()
+          PY
