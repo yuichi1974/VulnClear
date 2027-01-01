@@ -23,9 +23,10 @@ export async function nativeReceipt(engine,raw,context){
    const x=report.report, present=new Set();
    function component(name,v,purl,type,location){
      const n=text(name),ver=text(v),url=text(purl??''),t=text(type??'');if(!n||!ver)throw Error('Missing package identity');
-     const id=json([n,ver,url]),obs='Official archive package candidate; version and shipment not independently confirmed';
+     const apk=t==='apk'||t==='alpine'||url.startsWith('pkg:apk/');
+     const id=apk?json([n,ver,'apk']):json([n,ver,url,t]),obs='Official archive package candidate; version and shipment not independently confirmed';
      if(!present.has(id)){records.push(row('component-candidate',id,obs));present.add(id)}
-     records.push(row('provenance',id,json({type:t,location:text(location??'',4096)})));
+     records.push(row('provenance',id,json({type:t,purl:url,location:text(location??'',4096)})));
    }
    if(engine==='syft'){
      if(x?.descriptor?.name!=='syft'||x.descriptor.version!==version)throw Error('Syft report descriptor');
