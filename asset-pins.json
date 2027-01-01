@@ -1,0 +1,1251 @@
+{
+  "obs-33.0.3": {
+    "asset": "OBS-Studio-33.0.3-Ubuntu-26.04-x86_64.deb",
+    "bytes": 159285850,
+    "sha256": "5056f517efafcf720047fb3848e5c04398ddbd9caea548f5e2024ed32c97689a",
+    "elf": [
+      {
+        "name": "./usr/local/bin/obs",
+        "size": 6687216,
+        "sha256": "e1f25011d46fb2e70b02ec8c49139ccf804b7ee72c8bf189807a67ba51d2447b"
+      },
+      {
+        "name": "./usr/local/bin/obs-ffmpeg-mux",
+        "size": 26896,
+        "sha256": "9ba16e48a025d97db7efe7ec1d772d08b12eef875246659ee8cdbd28dbad961d"
+      },
+      {
+        "name": "./usr/local/bin/obs-nvenc-test",
+        "size": 62408,
+        "sha256": "52dd8a95776a2666b1ba35ea31a086f99bd2e9dfb88bf2ea2594a05c94b62294"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/libobs-frontend-api.so.30",
+        "size": 35216,
+        "sha256": "3e69cd09a23aade8ca719cb1ce1400fbfae1c6ec2cdf09c0b15dbb3a88d7c7f7"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/libobs-opengl.so.30",
+        "size": 281824,
+        "sha256": "2b5ea5707d7c88b946992f498931a4607d5ba3d9a0f04fbc573848eef97cddc1"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/libobs-scripting.so.30",
+        "size": 141232,
+        "sha256": "be9bfecbde34f3f5e72273b36f8ea8ba79a2cb71e9f60bd86637f5025d90c42d"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/libobs.so.30",
+        "size": 1180392,
+        "sha256": "534593cb4089cb29083f26b1205de1f6c4aa0ca4c1747bf81d4f599614cfc789"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/chrome-sandbox",
+        "size": 15456,
+        "sha256": "eb30c5c6f10b9150577f7b624b7f8680dcd4ad73b22bae920fc28db8a69a6499"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/decklink-captions.so",
+        "size": 40168,
+        "sha256": "593c4a04a9643665311e14f4b67ad0c1c7a39eebb3d880df6f4cce94c953ad18"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/decklink-output-ui.so",
+        "size": 312344,
+        "sha256": "c7d26ad071adfbd6535b1e9ec42878e3134cd9185a1641ed5455c503f7228280"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/decklink.so",
+        "size": 80960,
+        "sha256": "4224b7385d415ba04aa0e892ba61595801276bc087616b09ba033bb3604ac56a"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/frontend-tools.so",
+        "size": 544344,
+        "sha256": "299d9ad7bcf336b455d2773aabfd19364a70314042a480c12a60c8f74f35c6e7"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/image-source.so",
+        "size": 67488,
+        "sha256": "4e9613317c550530276beba6e2d208bd3a7c484300c428b67096edd5a6d233ec"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/libEGL.so",
+        "size": 282600,
+        "sha256": "d276b64386a187be428eedabd93931d3dc3b896dffc606cbf731e075b8973edb"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/libGLESv2.so",
+        "size": 6799096,
+        "sha256": "66caf25abba132641223963fa6da71379e54acc17d9cf4c7b288d5070f113e24"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/libcef.so",
+        "size": 279375048
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/libvk_swiftshader.so",
+        "size": 4368440,
+        "sha256": "c72d45b52ad3a7cebfb52157d832e4ae23e9ddb2dbeb11e8a97b5a1208b5fbc8"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/libvulkan.so.1",
+        "size": 700880,
+        "sha256": "04603aaa56fb1b49d97527a85b86363f0cd84e5ff00de2267307ab2713ad91b8"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/linux-alsa.so",
+        "size": 23664,
+        "sha256": "26ed885d2db8adde033445daebb9650acbf3152dadaf81a328947f9993ac1396"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/linux-capture.so",
+        "size": 188800,
+        "sha256": "850ad7c3b0312885e423a53179d057c940004ffebf2504be1c3aebf8e69d5024"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/linux-pipewire.so",
+        "size": 274112,
+        "sha256": "e17aaac7f5f8327d163d9b6491c4c84fbc868c30c2e6b89e4acfd400b48c792a"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/linux-pulseaudio.so",
+        "size": 24112,
+        "sha256": "f8407cf0f768fc07bc21edd4aeb3ea6d96daae6f493de372355cb2fbe94a373c"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/linux-v4l2.so",
+        "size": 53056,
+        "sha256": "c886781f2b8376e1d41ccdcd39fa1947b389dc569d1e8663875cea5404b5e9da"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-browser-page",
+        "size": 973632,
+        "sha256": "ca778bc60aa8df4787ac374ad621747327d063a73b8b389288da57147e5bd077"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-browser.so",
+        "size": 1264056,
+        "sha256": "dd8b2104ea95a2024cd15564226c34acba19a575eff8631193d7f42d5ffb2389"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-ffmpeg.so",
+        "size": 206456,
+        "sha256": "b8ea2c003ebcbed01aedca42095a503bf39f69725de9708b34828c20cf7ad6bd"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-filters.so",
+        "size": 254688,
+        "sha256": "1b28cc41d13798a0d7685e717b3f556cff4c32f9f52e839829a1fcc3d2c9bfbe"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-nvenc.so",
+        "size": 208624,
+        "sha256": "bcafb6bb351675024f89020cb04772528d941c258fa4494e17aaccb6400e1c47"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-outputs.so",
+        "size": 301784,
+        "sha256": "5e17767a282cf2a65bdf9def5a672b019244068f7b75c590350dc4d73a19e771"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-qsv11.so",
+        "size": 74480,
+        "sha256": "316230e20f5f88c5a60297250205b12abc5abd7cd096dbd7501ef2961c73ede0"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-transitions.so",
+        "size": 47360,
+        "sha256": "d24b6871b2805efdd480c7ba0462c0840ec38b5371a9725f88c84b6e6c58bdfb"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-vst.so",
+        "size": 77160,
+        "sha256": "2ebdd19c5fb945472f0e5493514c3c877f8b0ea59933242813dba0f30c1691af"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-websocket.so",
+        "size": 1598968,
+        "sha256": "3010e3f971c1128390961c8f46e1926f68c14934ae6aea6fe91d47ad1b9a4c34"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/obs-x264.so",
+        "size": 31664,
+        "sha256": "7684b75d09fd97268f67ed42c0c5e1117a37810787c4c34501b8d9302658723c"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/rtmp-services.so",
+        "size": 61160,
+        "sha256": "095cacee55c84689f7d641f773cbc40431e4d8c715bfbd037ce38d82f75ae0d3"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/text-freetype2.so",
+        "size": 41008,
+        "sha256": "c8c468bfd29f23f29755344c99f458260d10f20f5fb51fa72e8f880cbb21c95f"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-modules/core/vlc-video.so",
+        "size": 40208,
+        "sha256": "ef50301bd89943510e317de7c65269d54f5104ab535309560a7d35e0880612eb"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-scripting/_obspython.so",
+        "size": 1771080,
+        "sha256": "58e2a567dfa784d600dc468e2750f106bb994e38d8cf52944e7d801f67a26cc2"
+      },
+      {
+        "name": "./usr/local/lib/x86_64-linux-gnu/obs-scripting/obslua.so",
+        "size": 1541592,
+        "sha256": "8612577902fad05534870afd208bf71a6aacc7697f08f74fad1fb899ff5d3485"
+      }
+    ],
+    "url": "https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Ubuntu-26.04-x86_64.deb"
+  },
+  "blender-5.3.0": {
+    "asset": "blender-5.3.0-linux-x64.tar.xz",
+    "bytes": 406944100,
+    "sha256": "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05",
+    "elf": [
+      {
+        "name": "blender-5.3.0-linux-x64/lib/liboslquery.so.1.15.6",
+        "size": 232168,
+        "sha256": "2c4f5fe4920779595c78eeb47aea6fb91fd3ec46eb6106d1eef8da938848d1d7"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libktx.so.0.0.0",
+        "size": 2879256,
+        "sha256": "54d112308d85661a0babc1a33f685bb4e43144508955a1aa16196d9975d494fd"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageDenoise_device_hip.so.2.5.0",
+        "size": 12601328
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXCore.so.1.39.4",
+        "size": 1228608,
+        "sha256": "c5fb1b07400ec30732ae2867dc87c6fc88dc6195e2b9ac88fb49c5466ce330ae"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageIO.so.3.1.16",
+        "size": 17710808
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libusd_ms.so",
+        "size": 81311912
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libIex.so.33.3.4.10",
+        "size": 529296,
+        "sha256": "e6bf4daa0414066b383a9970301621eb51fcb37ac913c79105020983fbfdc4c2"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenEXR.so.33.3.4.10",
+        "size": 1294832,
+        "sha256": "ef85b0242307fc0bd56425de3b547ae74e89b9d7cb3f62401e6ba3c4a72c65f8"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libur_adapter_level_zero_v2.so.0.12.0",
+        "size": 2259536,
+        "sha256": "87899ea217380e9e3ae2df4a70f43c5dc6b2aa60c0dde97ec335ca0816fbc937"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libopenjph.so.0.25.2",
+        "size": 499984,
+        "sha256": "cd768db6216c84e029943454ba7f8bba8143138dc08f26e82fcf9d677bb25386"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libmeshoptimizer.so",
+        "size": 153400,
+        "sha256": "65c13d0a636f80e3fb8ab9c63df080de95b532459c4e0d290c023f314dfd9bea"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so",
+        "size": 17040,
+        "sha256": "5862e73db9b3773d0935dd93cd54a4c48b88de32b070210abc990c8c4d2acb6e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenEXRCore.so.33.3.4.10",
+        "size": 402416,
+        "sha256": "e31117d02a77fce6815942f76a204388b297c2d84e8b3d44b1cab790f4083cf7"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libosdCPU.so.3.7.0",
+        "size": 839096,
+        "sha256": "06460578ab2fd5d2a0f1a9b85a22aaccbfea31ed843d96b97eeb672059375cc8"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libImath.so.30.3.2.2",
+        "size": 313512,
+        "sha256": "52c02dc6b54f4337f45fb3c15222c7c00dc2b14666dc66f709dbafcdc6a87ab0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/liboslnoise.so.1.15.6",
+        "size": 52272,
+        "sha256": "d4f5188eec4026b4b2065c692f393693b1ea108c910684f3ed0a92d88e4f2552"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libtbb.so.12.17",
+        "size": 296400,
+        "sha256": "2a3b7bc867f52a0c3c8bf65db01333fd0d7bfab0924b4ecace1e74bc64f0a6a6"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libur_loader.so.0.12.0",
+        "size": 17988712
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageDenoise.so.2.5.0",
+        "size": 112640,
+        "sha256": "984915f1f759b2b69f5b70314240dda119a15ac8a151192025360a96d9ab11a5"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageDenoise_core.so.2.5.0",
+        "size": 46893104
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libosdGPU.so.3.7.0",
+        "size": 834352,
+        "sha256": "ae5cedb11a6b5e82ab32d65a4d994ed6f2fe143815fb58ef3250fed79f0c56cf"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libvulkan.so.1.4.341",
+        "size": 561208,
+        "sha256": "22aea39e0842e6c4975e0615d2e60eb6d92a48cd23bf9635949e9fdf1a48ea6f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXGenGlsl.so.1.39.4",
+        "size": 417512,
+        "sha256": "b778bca8b3129a9e1fb2d1ba337b50386061eaf1a9f306e79d4f68b842d2f11c"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libembree4.so.4",
+        "size": 27806856
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libopentimelineio.so.0.19.0",
+        "size": 1333456,
+        "sha256": "f3feb24fc7e5d0178793fc382dc89e648e6003423ac09330e6c083c6e2d6bb09"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXFormat.so.1.39.4",
+        "size": 327320,
+        "sha256": "60219f577fb26b20b750481578368417597c9c4514327372909cb45003d156b1"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libcycles_kernel_oneapi_aot.so",
+        "size": 42552816
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libIlmThread.so.33.3.4.10",
+        "size": 47672,
+        "sha256": "0b6925646f49b299d6b2a5cd9a9ec96fb616ea266c5e607595ea504e7dea931a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/liboslexec.so.1.15.6",
+        "size": 65713160
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXGenMdl.so.1.39.4",
+        "size": 422536,
+        "sha256": "0648f110c63d978526ff5f867fc6d7196245a9cc1abafbbaa8ff494fa84ab4fc"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXRenderHw.so.1.39.4",
+        "size": 18680,
+        "sha256": "43d33889e1e99cf55964b5da97324f947017a238cd16ad76884d1d99f532b4fb"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/liboslcomp.so.1.15.6",
+        "size": 50050152
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libJolt.so",
+        "size": 2574400,
+        "sha256": "5602e8d5a095b2985886a99c1c4cbc36645e259851777b274f7f8a2e684f068b"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libbf_intern_ktx_bridge.so",
+        "size": 17248,
+        "sha256": "0a7d3c4644cba56fe19acf1cc32b8cc1bcfd8e79a5e747428fe98a2eedbd609a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libtbbmalloc.so.2.17",
+        "size": 135624,
+        "sha256": "a4196d95c106d71d3ae39ba79a145e5f2955ae611380ae7c7a8a5fdb7cda6bfe"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libdraco.so.9.0.0",
+        "size": 2010432,
+        "sha256": "3def0432dad9aa41359c711b96846b59bab39c8c4a0430a20ce770a5d11ad241"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libopentime.so.0.19.0",
+        "size": 42224,
+        "sha256": "b8fa1acbfaf45909094ced03ea0779dfbe793f4d48b3ab6d1afde98c17274ed4"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXRender.so.1.39.4",
+        "size": 595280,
+        "sha256": "56b775aa8ae9545b13ed7bc3abc5a21696178a601eac587cc67ba122b6335718"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so",
+        "size": 72400,
+        "sha256": "95145284e278ccbe7054e8d91020f4525df47a6f393c579e810a12780480f503"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libSDL3.so.0.4.2",
+        "size": 2857096,
+        "sha256": "9fb766e99f07d8b317d39f60569c436f543b30c2005ac688e095d34e902ca881"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenEXRUtil.so.33.3.4.10",
+        "size": 209768,
+        "sha256": "3c6528dfabd20e6ae0e47a75078b43bcb681a4c1ec12638ad4a4c72f616292b2"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXRenderGlsl.so.1.39.4",
+        "size": 426184,
+        "sha256": "1c84e2963137649da7a778c5f4d5128d8cd3c481257c039806c7296ddb8ff745"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenColorIO.so.2.5.0",
+        "size": 7217360,
+        "sha256": "f4b045ecb77be2e9222dc70fc89b795832bd18101030f3d9455eda0f4d51deeb"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libblender_cpu_check.so",
+        "size": 15840,
+        "sha256": "3291cdbc9c586d5a3e7eb16e63142d82a6fc97bb9614d59feac934b800db331c"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXGenShader.so.1.39.4",
+        "size": 923112,
+        "sha256": "09f6eb48e27085b2a8849351c4982bdf31647314cd230dbc30d5478cd26a96f9"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXGenMsl.so.1.39.4",
+        "size": 306760,
+        "sha256": "43714ed97d4f9b9277de6316915b221c06eac07808b619666b67ffe97988f1d7"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageDenoise_device_sycl.so.2.5.0",
+        "size": 1065296,
+        "sha256": "530532cea1bb5a8549e8927cd09cafadf7b2a4d314eee224f5ed2614ca2402e5"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libhiprt0200564.so",
+        "size": 1723688,
+        "sha256": "d17ea365d5e50ef7340c0531270ad059655d20339769aec4c1e21a94ec8052ba"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageDenoise_device_cuda.so.2.5.0",
+        "size": 3283760,
+        "sha256": "c482a88a51c40021869f99302116fbeb3dbfc6fe48ff63c1971a476114a96aec"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libopenvdb.so.13.0.0",
+        "size": 58241856
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libtbbmalloc_proxy.so.2.17",
+        "size": 24696,
+        "sha256": "281b5239a53eacced4d17c82c404499966d8efef5fffebb19c58efcfaf1955e9"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libceres.so.2.3.0",
+        "size": 5638336,
+        "sha256": "3ee296e3c77b2bdf7d4c3ab762088bddc9e4798dfa3942b35810dc2431704a8b"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXRenderOsl.so.1.39.4",
+        "size": 93072,
+        "sha256": "4b7aebb795cac03f2df2e87cb0289ebb7b95a33ef4f7e6247326150b34f1fd0b"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageDenoise_device_cpu.so.2.5.0",
+        "size": 616576,
+        "sha256": "5a76cea7de38f8c48cc13aa35942944900c9d18982e43e431ced0e85dafbf5cf"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libOpenImageIO_Util.so.3.1.16",
+        "size": 1101264,
+        "sha256": "f1809ae2d646071e28c5b5a4e8ca773f5da3622bb57fa99edf9815673a995085"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libMaterialXGenOsl.so.1.39.4",
+        "size": 187720,
+        "sha256": "1f23a3bf67f261dbce83d47a3f1a9543ec203ee0239eeba4533070fe8cf1229c"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libsycl.so.9.0.0-0",
+        "size": 3993656,
+        "sha256": "dfe652da5fd2c5ab49f4ea80451663951b057401c5343c1b4c58c73ef611b77f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/lib/libopenxr_loader.so.1.1.53",
+        "size": 789160,
+        "sha256": "7adbb2869762d901feaa5ff069628795611947e4b3695deade5e7cd9d074e624"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/PyOpenColorIO/PyOpenColorIO.so",
+        "size": 4564680,
+        "sha256": "c0be4e30d23653402b4f7bccc6fd155249d699e42ad5279d83b6ee9b3f6e140e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Compiler/Code.cpython-313-x86_64-linux-gnu.so",
+        "size": 1268656,
+        "sha256": "80eb970205b84c81e96fd2b276cac94d10284829b15ebfddb932c18c436e97b4"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Compiler/Parsing.cpython-313-x86_64-linux-gnu.so",
+        "size": 1193896,
+        "sha256": "266d2948d05b12365ff44f9415fbf8421f8e35fe35d2d7ce82e023a8d6df7470"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Compiler/Scanning.cpython-313-x86_64-linux-gnu.so",
+        "size": 321384,
+        "sha256": "f2e351c216520bc00d281eed4b847fc261e3ea22e27ec679b985e27d3d2347b0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Compiler/FlowControl.cpython-313-x86_64-linux-gnu.so",
+        "size": 661352,
+        "sha256": "bc3b0106ed807da73cf1521f8a0258fdbbb809aaf5970413388f41e9526f1b6c"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Compiler/Visitor.cpython-313-x86_64-linux-gnu.so",
+        "size": 349272,
+        "sha256": "d93647decb1d264f9c6786748e285077a846196c4b4e2fc5433b183dad58e6f0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Compiler/FusedNode.cpython-313-x86_64-linux-gnu.so",
+        "size": 505368,
+        "sha256": "4a30c48c05812bc1a1862be965305b3a05f8083dd8816b81f25261ff60a9f0ae"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Runtime/refnanny.cpython-313-x86_64-linux-gnu.so",
+        "size": 89824,
+        "sha256": "2db5b8e6b8f71a44dd417863f4e17e561733981a392d0626315773eedbc18c3c"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Tempita/_tempita.cpython-313-x86_64-linux-gnu.so",
+        "size": 578968,
+        "sha256": "d91c904414ade97f7cb14bcd4ce4f47de5a241a0473d3105ccc6b8d6c3f5e3b5"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Plex/Machines.cpython-313-x86_64-linux-gnu.so",
+        "size": 160952,
+        "sha256": "0fea192fd7a4e9226ef228334a3f456162965e4dd38c2ed48d72202a947d572f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Plex/DFA.cpython-313-x86_64-linux-gnu.so",
+        "size": 123320,
+        "sha256": "7f55fcd1f7c796bd78f8aa5a648ccc10710bd0136b313056a440a0d06730c86a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Plex/Transitions.cpython-313-x86_64-linux-gnu.so",
+        "size": 139480,
+        "sha256": "75f4e0fee6c79df180ea88ed1b815bd00fa13a7ad3fecbb23039ab6acccbec80"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Plex/Scanners.cpython-313-x86_64-linux-gnu.so",
+        "size": 115192,
+        "sha256": "5b4c0ca06b11cc52092660ee2243cac7092aea18ef2b67e8e5f9fa9b2e5f946e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Plex/Actions.cpython-313-x86_64-linux-gnu.so",
+        "size": 76792,
+        "sha256": "73ab1208766d732e149efc4dfc235d151fcceb5d594bd3a518b8fabd1a9546bd"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/Utils.cpython-313-x86_64-linux-gnu.so",
+        "size": 378616,
+        "sha256": "0599fd2c4f1434b2efbd37a2d22c37fd10ccda9e83ad576f6eae96af769dab0c"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/Cython/StringIOTree.cpython-313-x86_64-linux-gnu.so",
+        "size": 89336,
+        "sha256": "75fb90f0751a02372233bc74a511556ff1b3e9844b9f8a0ca14e9dfe336cf84e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/zstandard/backend_c.cpython-313-x86_64-linux-gnu.so",
+        "size": 831600,
+        "sha256": "27f065bb917dc89f80d50a4cd0231f795e0b8d56884a71819a6ec0d83c262d30"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/opentimelineio/_opentime.cpython-313-x86_64-linux-gnu.so",
+        "size": 335248,
+        "sha256": "f41f14ba3871658a8fd91df5656c5ed4dc944c378a538ac48b0a365f37b51f1e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/opentimelineio/_otio.cpython-313-x86_64-linux-gnu.so",
+        "size": 1042376,
+        "sha256": "c4bd68ba93ef6121f8134029d377b1e6e082caea9a404c3ca9d198f4b066a5fc"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/OpenEXR.cpython-313-x86_64-linux-gnu.so",
+        "size": 815208,
+        "sha256": "0080577179fec948e663f16d540c1cbd38ce6c777b993b5482c27c2f2552b024"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/oslquery/oslquery.cpython-313-x86_64-linux-gnu.so",
+        "size": 233496,
+        "sha256": "c20b6a064384cb5cb360d9aea0f0f7f1df7f52a32f118662604508c4cec2beff"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/openvdb.cpython-313-x86_64-linux-gnu.so",
+        "size": 5132344,
+        "sha256": "6c259081b82e27953cb95a620f0e4336682132f8706590b99a419b1eed63598a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXGenMsl.cpython-313-x86_64-linux-gnu.so",
+        "size": 212880,
+        "sha256": "fd110a1b86d318817707a05c555e58cf047f40fe4e2da8a801a07245971d09f1"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXFormat.cpython-313-x86_64-linux-gnu.so",
+        "size": 401504,
+        "sha256": "f7d90e1583c966d5e405a7a0f04bccccad12e5ab7da7f5f631246fda58210add"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXCore.cpython-313-x86_64-linux-gnu.so",
+        "size": 1901600,
+        "sha256": "7cc33139078592cd3360f3abd4aa952f148c83cab014d74dcead254535f29530"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXRender.cpython-313-x86_64-linux-gnu.so",
+        "size": 696472,
+        "sha256": "ff3dbd6e85bfd727d67223c8b6abe299ede17b14804f78522205254b96a0244f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXRenderOsl.cpython-313-x86_64-linux-gnu.so",
+        "size": 233392,
+        "sha256": "d9306f8e1bb396d25c08be6dd1af6846c4cec0a66a0a40f4c38eb795a3ee5758"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXGenOsl.cpython-313-x86_64-linux-gnu.so",
+        "size": 196432,
+        "sha256": "d8f14588ce48c8544e835d9154460182ca6e145b705a6e16450f1e6c6d7a5b98"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXGenGlsl.cpython-313-x86_64-linux-gnu.so",
+        "size": 233360,
+        "sha256": "341deb02a40b9be7091c7de2b022bb3b1f4a09709a5c334cdb7a01c99205e732"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXGenShader.cpython-313-x86_64-linux-gnu.so",
+        "size": 680112,
+        "sha256": "00db5f18464a0f504c5271c76a6a5127cdda7416caef8092f7d368df23151522"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXGenMdl.cpython-313-x86_64-linux-gnu.so",
+        "size": 180056,
+        "sha256": "3e489a4060d7ea21e642e3dec3bf483250373afee029c39b869ba9f307b15c41"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/MaterialX/PyMaterialXRenderGlsl.cpython-313-x86_64-linux-gnu.so",
+        "size": 475848,
+        "sha256": "fc120f334939347c5e04b7ec3f637b243bddbf269d609ff937e0092c5b0354d8"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdLod/_usdLod.so",
+        "size": 654864,
+        "sha256": "d8aac661e316280ee710d012622bc7471af95863e66d27c09f7b64cadde0f7a6"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdValidation/_usdValidation.so",
+        "size": 840088,
+        "sha256": "8b311811625d251a81e5bf98490c0b7848a2361d630f4d5ad612a297d05d7573"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdProc/_usdProc.so",
+        "size": 114176,
+        "sha256": "81e33fd1fdf4662e5adbfbd5ecb6a852f59683d014adf06f245c0cb5b0ef01bf"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdMtlx/_usdMtlx.so",
+        "size": 159704,
+        "sha256": "3a39939ddcbf101f7b3c1528e5ac80bb4ede1e0873fcf6300d4f78eb3872ddb2"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdUtils/_usdUtils.so",
+        "size": 719920,
+        "sha256": "d0d19596a8b778a880caf8e38b0eea05459c251b1c444da5123e8e65980960c4"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/ExecIr/_execIr.so",
+        "size": 369648,
+        "sha256": "31ee87970234eab91b540ef65c8a81d6a367e095054a7a760ffc9c5b6e140926"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdUI/_usdUI.so",
+        "size": 622736,
+        "sha256": "0a5ff427cf3d9b73d56ea7e5fb8c1ee903bc2ad6ea0642d65e2befba2ba3d2cc"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdShade/_usdShade.so",
+        "size": 1795984,
+        "sha256": "cc9df54015092bda30b3ec12136884a89fcafc1fa5b820f2530a162415d6fb59"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdMedia/_usdMedia.so",
+        "size": 262672,
+        "sha256": "c03db0f81a5abfcd0ebb190833f3f32c4f9338a34d7c82fb0a42ae10d4d62b29"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Work/_work.so",
+        "size": 35352,
+        "sha256": "64eeeabb605211bd318df6ace276d500bd1450b2f0acc073dc71d6b7c1741f88"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdSemantics/_usdSemantics.so",
+        "size": 221456,
+        "sha256": "c7e3fb64e2ce75b44e78fcda4b66fff4248c2d70f6ca73805737f66b2a06cb86"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdLux/_usdLux.so",
+        "size": 1521008,
+        "sha256": "819de4982827328ebcc444c59b3918c27e5f553cb2eb70579f5997c43d01f3a2"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdVol/_usdVol.so",
+        "size": 1188176,
+        "sha256": "53e509b028841c5f49b6e69b8eb1dd385c9ac7eed1a972a129b9b8af9be1954a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Vt/_vt.so",
+        "size": 15448848
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdHydra/_usdHydra.so",
+        "size": 229872,
+        "sha256": "9e905fab448d7b470e3b1df52bbbd970e97a4de94c9bc10f82671f1a36030a27"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/CameraUtil/_cameraUtil.so",
+        "size": 213520,
+        "sha256": "b351a8db7ad1280a37b2d672c6ef2347dcd4ca020ad6042eed3feb5a228162ad"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Glf/_glf.so",
+        "size": 306024,
+        "sha256": "83dd5b053e897e12f47a2eb58a0f68b562658ab6e46374da2619ce44d960227a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Plug/_plug.so",
+        "size": 543120,
+        "sha256": "d1ce895c43d7e826b44d9935f986b3b77bcc31a855be9ca6263e34a2d61b4ae8"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdImagingGL/_usdImagingGL.so",
+        "size": 584656,
+        "sha256": "0386a2dd619fdf0ecc07786ba747404c5f9b493bd7e69e02e8dd4ee183919977"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Sdf/_sdf.so",
+        "size": 10839320
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Sdr/_sdr.so",
+        "size": 1322320,
+        "sha256": "6db6b9c8368e8331f1508e3bf2ed3d036c189ed3713d1321c08252ef4f74488e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Trace/_trace.so",
+        "size": 440528,
+        "sha256": "aa528e341096a02930c30ebeac1a36c94d966393287d4b9e3f1d1556e3818219"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdAppUtils/_usdAppUtils.so",
+        "size": 110416,
+        "sha256": "5273c6e8c42015d530b30bac354c8ada5418ac6dea900d6dba6693bbd903aafb"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdPhysics/_usdPhysics.so",
+        "size": 4900144,
+        "sha256": "de89bf01fe028cf4864c888fccca1da104e81975f765d6e6bdb0b52a07918781"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdGeom/_usdGeom.so",
+        "size": 3350064,
+        "sha256": "363cb5677c55ed27713ddb88b70579c5bb91997926a40c6807344411a936aedd"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Kind/_kind.so",
+        "size": 109696,
+        "sha256": "9bba32b5f5c3398b7107a096e53f52754e9374cca2f496476ef47d35bcf4e207"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Ts/_ts.so",
+        "size": 888080,
+        "sha256": "ce4af0452a2154b89b7cc9300964134691e7b3c01e97c81c6b6dcabda3034af5"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Usd/_usd.so",
+        "size": 5359160,
+        "sha256": "e0f114ac90083c121b76fed73803fb4b81be3480ba691c0678deb03de2578a27"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Tf/_tf.so",
+        "size": 2047024,
+        "sha256": "1babb46d951b973b115fed0608abe8bc185ebaaeff3bb90e879e77880b1c15f4"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Ar/_ar.so",
+        "size": 582096,
+        "sha256": "cf2923b8845fb89fdeb4ba404337e5270fc1ebba4d2047b880bc994cbd55e37a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/GeomUtil/_geomUtil.so",
+        "size": 187384,
+        "sha256": "ab250829721a57d1ae9528910c1a8e3853aa086ab583a050993b4a3b02afe29e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/PxOsd/_pxOsd.so",
+        "size": 362480,
+        "sha256": "28d65674e2b647b570e6e82fb91fb35281f447e9b14e362c0aa8ea8210d1d630"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdRi/_usdRi.so",
+        "size": 428528,
+        "sha256": "50797a17f3720d56f424f8b6b2d457f4510ae06d1fe364baad17c5d269ab11cc"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdProfiles/_usdProfiles.so",
+        "size": 299856,
+        "sha256": "7ca896326f16b380d07cb57e1b238cb02dce6c5222af6fb419561f781a2bb2c2"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Pcp/_pcp.so",
+        "size": 1615216,
+        "sha256": "c30472c5ea9ffeec96814d71c9f9951b140ad32eff49853644a8badd00aa03a0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdSkel/_usdSkel.so",
+        "size": 1439984,
+        "sha256": "3a79e8c9f8b32ba096e33fa966c1eaeeb28832b547b58c4b8a45c31350c7c60f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/Gf/_gf.so",
+        "size": 7745064,
+        "sha256": "f7a695fc39ac343c4936bfeca2db3d6d9af3cc466c59e311d83733632308aac3"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/pxr/UsdRender/_usdRender.so",
+        "size": 357808,
+        "sha256": "103d9e6405ca0dc6088ea1c9ef0edd6a21ccd4b3972921357c3abd4b01d0333e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_generator.cpython-313-x86_64-linux-gnu.so",
+        "size": 987728,
+        "sha256": "9a5c77782b64672b4fe97b46c29edc168ebf0f060fc0a6bc39f165eecadb487e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_sfc64.cpython-313-x86_64-linux-gnu.so",
+        "size": 85664,
+        "sha256": "f4f427b921afeba92a22effd73279465c62e3d989dc4eed5556139f2b0a8254d"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_bounded_integers.cpython-313-x86_64-linux-gnu.so",
+        "size": 334720,
+        "sha256": "9e18e468f93c917c650869f713a542af7b9fedf016b76f347da2c3db4b74fe9e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_philox.cpython-313-x86_64-linux-gnu.so",
+        "size": 119192,
+        "sha256": "41a71dcd0ff77327dd9d7880d9bd85b975b769890f43b7415305b2bbfa117170"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/bit_generator.cpython-313-x86_64-linux-gnu.so",
+        "size": 235232,
+        "sha256": "971f370f98c375812399dc68bdf301eb94b3112a5565ba76a38dca5f74282183"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_common.cpython-313-x86_64-linux-gnu.so",
+        "size": 267704,
+        "sha256": "1c275881c8b4963d2a86655e1c01b126e7f9e5a04d7b249e65c0f924833c4203"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/mtrand.cpython-313-x86_64-linux-gnu.so",
+        "size": 792344,
+        "sha256": "de790e73a22e85c6fe201bd791ce8ee3ee0f708c183ace6f9b5bb795b09982be"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_mt19937.cpython-313-x86_64-linux-gnu.so",
+        "size": 135440,
+        "sha256": "ac98038d03bb0681d3e00e452c399d8c279a09e12312726889e76ca3009f9f02"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/random/_pcg64.cpython-313-x86_64-linux-gnu.so",
+        "size": 139528,
+        "sha256": "9195a935417965c01ad551a194a01bd2d4bd9bbe3b64e065d4658fb6b1d27f07"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/linalg/_umath_linalg.cpython-313-x86_64-linux-gnu.so",
+        "size": 2108624,
+        "sha256": "8cc8f17e101185a8fbd751a531109e3a7cd17cc9d5cb29bffcd66b3e7f1db461"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/linalg/lapack_lite.cpython-313-x86_64-linux-gnu.so",
+        "size": 1921504,
+        "sha256": "931c44b24317e8945cb54e577fb14ddedaf20d3a1a51cf5b7fde6e75e74fd9fc"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/fft/_pocketfft_umath.cpython-313-x86_64-linux-gnu.so",
+        "size": 518072,
+        "sha256": "aa90d99fc7732581a136d86f29a228ec199fdd4cc84a67e7fa8fa5c5a17c3034"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_multiarray_umath.cpython-313-x86_64-linux-gnu.so",
+        "size": 10235720
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_umath_tests.cpython-313-x86_64-linux-gnu.so",
+        "size": 50288,
+        "sha256": "1173351af997cf770a448a8dfebe5a076873abf8f92ae268aeb55458d217921b"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_rational_tests.cpython-313-x86_64-linux-gnu.so",
+        "size": 57856,
+        "sha256": "b310c6cdf07529c9306c7cac5c635f55dea20e3c7edb0a71ca4bdb3a484263a8"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_simd.cpython-313-x86_64-linux-gnu.so",
+        "size": 2745152,
+        "sha256": "274afd312ca261044c390a88bb3796d1937cdae26da546bbc71e484db832b99e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_struct_ufunc_tests.cpython-313-x86_64-linux-gnu.so",
+        "size": 19864,
+        "sha256": "8f390025db138130fe583b3241efa068e381528788032a4851db212d3c1d2f94"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_operand_flag_tests.cpython-313-x86_64-linux-gnu.so",
+        "size": 19784,
+        "sha256": "a9cdbc9853f517b98e3f19b60d2e401248daae191d725ec86bbfa83dc486c21a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/_multiarray_tests.cpython-313-x86_64-linux-gnu.so",
+        "size": 132624,
+        "sha256": "c1a78a51b1235613a780907d0c531dfd1220e7aa05bbcc6d9e185a47f3d88120"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/OpenImageIO/OpenImageIO.cpython-313-x86_64-linux-gnu.so",
+        "size": 1912064,
+        "sha256": "8af2793ac0564086c668715fb71fa71ed00cd05437b747414cc72e35f5179c9e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/config-3.13-x86_64-linux-gnu/python.o",
+        "size": 4592,
+        "sha256": "6b74e0f517cbf99eb5dd2057d367142c436b0135280aa74d16431f2c7e98e8d9"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/select.cpython-313-x86_64-linux-gnu.so",
+        "size": 38472,
+        "sha256": "04aaf1f4e0a0175618e4c05c7c4ffc29e6323deef57cea98b3662da6fc1c4d19"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_md5.cpython-313-x86_64-linux-gnu.so",
+        "size": 28792,
+        "sha256": "fe25d447b8cdfa6f23c55d8e397ca4b0d7354ec55f6dc934ba695a8ceba3c723"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_hashlib.cpython-313-x86_64-linux-gnu.so",
+        "size": 6977904,
+        "sha256": "18c98a275c8464d4beed6ab0ec6a0ee78845c5a03a454ea084b8641792863eb5"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_codecs_tw.cpython-313-x86_64-linux-gnu.so",
+        "size": 118392,
+        "sha256": "bc9a3734236593724e7794cbc2b93338fa0374a8fd69e63cffd62963414eef12"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_codecs_jp.cpython-313-x86_64-linux-gnu.so",
+        "size": 274096,
+        "sha256": "3be565f6c18c714aceaf6602b5e4d7deda64adc13a62b265518dbd00b7f600ce"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_struct.cpython-313-x86_64-linux-gnu.so",
+        "size": 59696,
+        "sha256": "bd75be5c06feb591688e90bdadba84ff1112dc956748bfe58ecad7535143bd01"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_ssl.cpython-313-x86_64-linux-gnu.so",
+        "size": 8666944
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_lsprof.cpython-313-x86_64-linux-gnu.so",
+        "size": 37784,
+        "sha256": "709980c9b066e9b1f96ceb5f6860468176a02cdc040867d0f640fdec0636ccaa"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_decimal.cpython-313-x86_64-linux-gnu.so",
+        "size": 417912,
+        "sha256": "cd7bb1f6c9f6c03ea6e3060bfc30eac364e808ed0eb7776257a129d1da7c5508"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_curses_panel.cpython-313-x86_64-linux-gnu.so",
+        "size": 33520,
+        "sha256": "8355d363f57dc9e3cf40655daaa2d87afcea1c3ef37d71e93796a4cda71db17f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_ctypes.cpython-313-x86_64-linux-gnu.so",
+        "size": 216096,
+        "sha256": "3337067eb9a72482cebdbb4c14785348c9d405a307a47fc9419bb1cbdd07e290"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_lzma.cpython-313-x86_64-linux-gnu.so",
+        "size": 223224,
+        "sha256": "ad6b681f498171e0e1b24413d24a883d07dde5dd85a0acd3fdf681e197124993"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_csv.cpython-313-x86_64-linux-gnu.so",
+        "size": 42320,
+        "sha256": "7735e9829bb1caeed0db4ee21d9d7e873b53cf20ad94237da3e00bc44235e401"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_codecs_kr.cpython-313-x86_64-linux-gnu.so",
+        "size": 147064,
+        "sha256": "da14ba5a051b8fe3e09719d463e82c7c0e421441491408f0cd6873e76596c36d"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_interpqueues.cpython-313-x86_64-linux-gnu.so",
+        "size": 38112,
+        "sha256": "fd936eda389c6e5229d63793273d1f3bf940fd16b55f9e907b4038b0273ee8f0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_queue.cpython-313-x86_64-linux-gnu.so",
+        "size": 28904,
+        "sha256": "17094bd95d414ea4590c4713d5353ec76285da5ff60d24a43ee52fd8dc70bb2e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_random.cpython-313-x86_64-linux-gnu.so",
+        "size": 29144,
+        "sha256": "4889dab8bdc4ec7e3eea62991529bf85219a7156c2cd906c5f0f91f86f3fcc82"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_opcode.cpython-313-x86_64-linux-gnu.so",
+        "size": 32968,
+        "sha256": "883e7d85da4ea37e5a9a28d8044edafcf7787a0838029920a9632408f17bce0b"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/syslog.cpython-313-x86_64-linux-gnu.so",
+        "size": 20488,
+        "sha256": "6a8ea20d7b64a53f88408100114825c46950299856732dc50d72f6569f962bc8"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_blake2.cpython-313-x86_64-linux-gnu.so",
+        "size": 53608,
+        "sha256": "3e1ec8a02855d048a7ab47c0b918b89d661d663fceca99277d6ee52282c3766e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/mmap.cpython-313-x86_64-linux-gnu.so",
+        "size": 38264,
+        "sha256": "d0bf015f7b44c68cdd9f06bcf545e7429719cf99bd04ccb445b72eb88706d6b5"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_sha1.cpython-313-x86_64-linux-gnu.so",
+        "size": 28776,
+        "sha256": "943e3ef0db9201d84c21d374ce1fb0fb3f10fbfc3b9fdb7ba710ea4c1187ebc0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_interpchannels.cpython-313-x86_64-linux-gnu.so",
+        "size": 55472,
+        "sha256": "d664950719e1b3f6932bf7f210c14df0c48fe6152289f6b6680e1e57f9e887b3"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/unicodedata.cpython-313-x86_64-linux-gnu.so",
+        "size": 705248,
+        "sha256": "e4015b926ac895870b41a58e019db1892e8e4c270e6df52fc95df9c56f4bf260"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_posixshmem.cpython-313-x86_64-linux-gnu.so",
+        "size": 20072,
+        "sha256": "4ffec15bea03baf9e795275d3c4c9d87eb694ef1ce82aaf868f2fa2d686c20c1"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_multiprocessing.cpython-313-x86_64-linux-gnu.so",
+        "size": 29608,
+        "sha256": "ca02e1a3ee5832201c443f315434d7d75bd2e348564f99623fd6c1fa8f7035c2"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_codecs_cn.cpython-313-x86_64-linux-gnu.so",
+        "size": 159352,
+        "sha256": "57438a7be7d894c62149e7cab94bead6995eea1f1142726114dd8bf6cc4c5521"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/fcntl.cpython-313-x86_64-linux-gnu.so",
+        "size": 28696,
+        "sha256": "b5a088a9a38302c7665ae5d90100d89070d3f095548304c6cf629cc2996cfea6"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/math.cpython-313-x86_64-linux-gnu.so",
+        "size": 92408,
+        "sha256": "cdfa077c355784bb5d8823fd2a57e6a72ebc10eab38527ead126088d5483db77"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_bz2.cpython-313-x86_64-linux-gnu.so",
+        "size": 98664,
+        "sha256": "c0abf1203ea312a25e90e64c8f131dc1ffa09d383f090b0b5fd71b720838e0bc"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_sha3.cpython-313-x86_64-linux-gnu.so",
+        "size": 61800,
+        "sha256": "c691f651d0ca9a8c79487b94138c060f2a4c38e185468ce5fcdd002691f8208a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_interpreters.cpython-313-x86_64-linux-gnu.so",
+        "size": 47792,
+        "sha256": "2b2a23f6c12a8334326943a12255d19c8fd501a158d9d66d33e51c7c73ce00c3"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_heapq.cpython-313-x86_64-linux-gnu.so",
+        "size": 32144,
+        "sha256": "49a44e0a52438ef4fb9d38decfdbf90e68558bc53dec177ae4aaa59dc8c4315e"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_json.cpython-313-x86_64-linux-gnu.so",
+        "size": 54936,
+        "sha256": "20f7134824f94c052915cb99b59668d9050e9fbbf8c67affaddfe75d50095e1f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_socket.cpython-313-x86_64-linux-gnu.so",
+        "size": 115120,
+        "sha256": "e09af726c75b63358c81c004cfd9bb2a45350af3bb134617d8c3a58799eb2f7a"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/grp.cpython-313-x86_64-linux-gnu.so",
+        "size": 24792,
+        "sha256": "7bbc95a6c6c2bfbdd27dfbe567194f0695ede9c80ad0ce0ce38e255f14bf2d63"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/zlib.cpython-313-x86_64-linux-gnu.so",
+        "size": 123832,
+        "sha256": "b874e52b4ad7bdbe233cdccda0ec961ae18b0fcf6400f6cf95beec0b066cc6f4"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_sqlite3.cpython-313-x86_64-linux-gnu.so",
+        "size": 1876424,
+        "sha256": "920ed7551dbc82ab21acbf5c01baa11e247b95c6a75aeabeb2572b27bb10c187"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/array.cpython-313-x86_64-linux-gnu.so",
+        "size": 77048,
+        "sha256": "57a4faefe60add208a299794c883e5e1774cd8a30799f53051bde984ec82ae70"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_multibytecodec.cpython-313-x86_64-linux-gnu.so",
+        "size": 51712,
+        "sha256": "1a536e427a9329f534a0b1dbeb1b7af49b6c7c0e87d0207f38b5f49826041d30"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_sha2.cpython-313-x86_64-linux-gnu.so",
+        "size": 86080,
+        "sha256": "54fd5a233a6f1af7d72f6ef0bc2ffb4fc4957a71a57fd624f3f90813c3d94836"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/binascii.cpython-313-x86_64-linux-gnu.so",
+        "size": 45544,
+        "sha256": "c3260193c4aaf2081a3caa059b98e6766a7137258a238212207660fe0ab7eeaf"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/resource.cpython-313-x86_64-linux-gnu.so",
+        "size": 29008,
+        "sha256": "bf58f344bfb3f1948877319e1b162dc3b6c6306f12ede01c5bf14f60a78e42fd"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_contextvars.cpython-313-x86_64-linux-gnu.so",
+        "size": 19576,
+        "sha256": "d6d51981795211501a20aa83cd136aa0e3da0fe720b784ab99eca7b767d2424f"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_bisect.cpython-313-x86_64-linux-gnu.so",
+        "size": 32752,
+        "sha256": "b1f4300200789bbfd5484c8949b8002814ffd52e176e6e5152e81ff46e2a55e0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_zoneinfo.cpython-313-x86_64-linux-gnu.so",
+        "size": 46656,
+        "sha256": "9deb8f5cc238385cbf6b23d29338cb1c793251e8009123d3891ba092b1f6e3da"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_datetime.cpython-313-x86_64-linux-gnu.so",
+        "size": 134888,
+        "sha256": "9ca124836043c1c055f48052e4d2efe2b7c3921397eed0061691599587679b27"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_pickle.cpython-313-x86_64-linux-gnu.so",
+        "size": 137232,
+        "sha256": "afb342dc0069fa947c38a35a4ee6ebe5e5b5c51849689a97f7799fd7d3796db1"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_posixsubprocess.cpython-313-x86_64-linux-gnu.so",
+        "size": 34352,
+        "sha256": "76b66cc56ba9c41f56755eaae2641e51e0a089de670f9eb23f14029375f5e494"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_curses.cpython-313-x86_64-linux-gnu.so",
+        "size": 146384,
+        "sha256": "3882e51df14f93168440ca4674b4611eaf632a3ec6d578f089fe338e31e6ccce"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_statistics.cpython-313-x86_64-linux-gnu.so",
+        "size": 19728,
+        "sha256": "f341eadefd5f252ebcccda9799e40c42da95863d1ee00c242e66f80edf87aff7"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_codecs_hk.cpython-313-x86_64-linux-gnu.so",
+        "size": 167776,
+        "sha256": "b912afa589fe05f485acfa2446c1283f046628b318e7f1664cc1df14ae492342"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_elementtree.cpython-313-x86_64-linux-gnu.so",
+        "size": 94040,
+        "sha256": "de3d0fb1e5ce26693b9de8b074a3a86b9da83b39d7926fecc8d0531b8c04284d"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_uuid.cpython-313-x86_64-linux-gnu.so",
+        "size": 19536,
+        "sha256": "1ff2aef98445c2d11e9806bf4d63f56774ce303a509627977f0b7bede7413f2b"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_asyncio.cpython-313-x86_64-linux-gnu.so",
+        "size": 85176,
+        "sha256": "b370cb155905009b59f3f2ad59ff495d56e923918d43403111965c84d1367b73"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/cmath.cpython-313-x86_64-linux-gnu.so",
+        "size": 49256,
+        "sha256": "baa57275ea682d315152e6ad46526e6d89087d555b4c2225bfe3dc866dfdd823"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/termios.cpython-313-x86_64-linux-gnu.so",
+        "size": 41488,
+        "sha256": "8fcede2f8422b1efd6ad67f1ca0f26fb792f86cffb725a0493f42d80b02f77b4"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/pyexpat.cpython-313-x86_64-linux-gnu.so",
+        "size": 264808,
+        "sha256": "702479cabb69fa2101bc8c68d593089f28cecb2bb9fa127a86e8594aabb86bb0"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/lib/python3.13/lib-dynload/_codecs_iso2022.cpython-313-x86_64-linux-gnu.so",
+        "size": 40800,
+        "sha256": "d46b13d1b4d16a125097b7873f333bdf05150b2204448084e3ffa8dacd5f5afe"
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/5.3/python/bin/python3.13",
+        "size": 40029432
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/blender",
+        "size": 196737184
+      },
+      {
+        "name": "blender-5.3.0-linux-x64/blender-thumbnailer",
+        "size": 934152,
+        "sha256": "45711d6ccdc98ca72978486be8e6e76e5c3b5d5efade0f288cfd272045954d07"
+      }
+    ],
+    "url": "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+  }
+}
