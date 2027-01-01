@@ -1,0 +1,23 @@
+"use client"
+import {useRef,useState} from 'react'
+import {connectMulti,runDirectMulti,runDirectBlint} from '../../lib/official-direct-local.mjs'
+export function OfficialDirectLocal({en}:{en:boolean}){
+ const t=(ja:string,eng:string)=>en?eng:ja
+ const [token,setToken]=useState(''),[connected,setConnected]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[result,setResult]=useState<(Awaited<ReturnType<typeof runDirectMulti>>|Awaited<ReturnType<typeof runDirectBlint>>)|null>(null)
+ const [available,setAvailable]=useState<string[]>([]),[dynamicAllowed,setDynamicAllowed]=useState(false),[dynamic,setDynamic]=useState(false); const inFlight=useRef(false);const [visible,setVisible]=useState(100)
+ async function pair(){if(inFlight.current)return;inFlight.current=true;setBusy(true);setResult(null);setConnected(false);setStatus('');try{const c=await connectMulti(token,AbortSignal.timeout(15000));setAvailable(c.engines);setDynamicAllowed(c.dynamicAllowed);setDynamic(false);setConnected(true)}catch{setStatus('unavailable')}finally{inFlight.current=false;setBusy(false)}}
+ async function run(f:File|undefined){if(!f||!connected||inFlight.current)return;inFlight.current=true;setBusy(true);setStatus('');setResult(null);setVisible(100);try{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());const elf=h[0]===127&&h[1]===69&&h[2]===76&&h[3]===70;setResult(elf?await runDirectBlint(f,token,AbortSignal.timeout(460000)):await runDirectMulti(f,token,{dynamic,signal:AbortSignal.timeout(720000)}))}catch{setStatus('failed')}finally{setBusy(false);inFlight.current=false}}
+ return <details id="official-engine-direct" className="vc-file-formats" open><summary>{t('公式エンジンで直接解析','Direct official-engine analysis')}</summary>
+ <p>{t('利用者自身のLinux Docker環境にローカル接続を準備してください。クラウド実行・所有者負担の有料実行は無効です。入力は同じ端末の127.0.0.1にだけ送信されます。iPhone・iPad単体では実行できません。','Requires your own Linux Docker host and a local connector. Cloud and owner-funded paid execution are disabled. Inputs are sent only to 127.0.0.1 on this device. iPhone/iPad alone cannot run it.')}</p>
+ <p><a href="https://github.com/yuichi1974/VulnClear/blob/caddd9e9983de338ea0b63395816fab7981f9f6e/DIRECT-BLINT.md" target="_blank" rel="noopener noreferrer">{t("初回の準備手順","One-time setup instructions")}</a></p>
+ <p><a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer">{t('ローカル接続コードを開く','Open local pairing code')}</a></p>
+ <label>{t('接続コード','Pairing code')} <input type="password" autoComplete="off" value={token} disabled={busy} onChange={e=>{setToken(e.target.value);setConnected(false);setResult(null);setStatus('')}} maxLength={43}/></label>{' '}<button type="button" disabled={busy||token.length!==43} onClick={()=>void pair()}>{t('接続','Connect')}</button>
+ <p role="status">{connected?t('ローカル接続済み','Local connector connected'):t('公式エンジン未実行・未接続','Official engines not executed; disconnected')}</p>
+ {connected&&<p>{t("接続済みエンジン","Connected engines")}: {available.join(", ")}</p>}
+ {dynamicAllowed&&<label><input type="checkbox" checked={dynamic} disabled={!connected||busy} onChange={e=>setDynamic(e.target.checked)}/>{t("自分が信頼し実行を許可したCプログラムの動的解析を有効化（未知の入力は不可）","Explicitly allow dynamic execution of trusted C code only (not unknown input)")}</label>}
+ <label>{t('元ファイルを選択（選択すると解析開始）','Select an original (starts analysis)')} <input type="file" disabled={!connected||busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';void run(f)}}/></label>
+ {busy&&<p role="status">{t('接続確認または端末内解析中…','Connecting or analyzing locally…')}</p>}
+ {status&&<p role="alert">{t('公式エンジン未実行または結果検証失敗。ローカル接続とファイル形式を確認してください。','Official engine not executed or result validation failed. Check local connector and file format.')}</p>}
+ {result&&<section aria-label={t('公式エンジン解析結果','Official engine results')}><p role="status">{t('ローカル実行結果・元ファイル照合済み','Local execution result; original hash matched')} — {result.output.officialEvidence.length} {t('件の根拠','observations')}</p><p>SHA-256: {result.digest}</p>{"reports" in result?<ul>{result.reports.map(r=><li key={r.engine}>{r.engine}: {r.status==="executed"?t("実行結果あり","Result received"):t("公式エンジン未実行または失敗","Not executed or failed")}</li>)}</ul>:<p>BLint</p>}<ul>{result.output.officialEvidence.slice(0,visible).map((r,i)=><li key={i}><strong>{r.kind}</strong> · {r.identity} · {r.observation}</li>)}</ul>{result.output.officialEvidence.length>visible&&<button type="button" onClick={()=>setVisible(v=>v+100)}>{t("さらに表示","Show more")}</button>}<p>{t('選択入力に適用されない公式エンジンは未実行。結果は製品への搭載・脆弱性影響を確定しません。','Engines not applicable to this input are not executed. Results do not establish product inclusion or vulnerability impact.')}</p></section>}
+ </details>
+}
