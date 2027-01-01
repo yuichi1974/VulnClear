@@ -1,5 +1,5 @@
 """Local-only execution candidate. No cloud APIs, pull, build, remote Docker, shell expansion or public listener."""
-import argparse,base64,hashlib,json,os,pathlib,re,resource,secrets,subprocess,tempfile,io,zipfile,stat
+import math,time,sys,argparse,base64,hashlib,json,os,pathlib,re,resource,secrets,subprocess,tempfile,io,zipfile,stat
 from http.server import BaseHTTPRequestHandler,HTTPServer
 import project_preflight
 MAX=8*1024*1024
@@ -22,7 +22,11 @@ def strict_json(data):
    result[key]=value
   return result
  def bad(value):raise ValueError("nonfinite JSON number")
- x=json.loads(data,object_pairs_hook=pairs,parse_constant=bad)
+ def finite(value):
+  x=float(value)
+  if not math.isfinite(x):raise ValueError("nonfinite JSON number")
+  return x
+ x=json.loads(data,object_pairs_hook=pairs,parse_constant=bad,parse_float=finite)
  stack=[(x,0)];count=0
  while stack:
   v,d=stack.pop();count+=1
@@ -146,43 +150,66 @@ def analyze(name,data,dynamic,images):
   except Exception:reports.append({'engine':engine,'status':'failed_or_unavailable','inputSha256':sha(data)})
  bundle,artifacts,unmapped=bundle_for(reports,data)
  return {'bundleForV290':bundle,'additionalOriginalsBase64':artifacts,'normalizationUnsupported':unmapped,'schema':'vulnclear-local-native-run/1','sourceName':name,'sourceSha256':sha(data),'reports':reports,'notRun':[e for e in ALL if e not in dict(selected)],'cloudExecution':False,'wholeProductParity':False}
-def serve(images):
+def isolated_preflight(file,size,name):
+ file.flush();file.seek(0)
+ cmd=[sys.executable,'-I',str(pathlib.Path(__file__).with_name('preflight_worker.py')),str(file.fileno()),str(size),name]
+ with tempfile.TemporaryFile() as output:
+  proc=subprocess.run(cmd,pass_fds=(file.fileno(),),stdout=output,stderr=subprocess.DEVNULL,timeout=150,env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'})
+  output.seek(0);raw=output.read(65537)
+  if proc.returncode or len(raw)>65536:raise ValueError('preflight resource or format limit')
+  result=json.loads(raw)
+  if result.get('nativeExecution') is not False or result.get('wholeProductParity') is not False:raise ValueError('invalid worker result')
+  return result
+def serve(images,allow_dynamic=False):
  token=secrets.token_urlsafe(32)
- page=pathlib.Path(__file__).with_name('index.html').read_text().replace('__TOKEN__',token)
+ page=pathlib.Path(__file__).with_name('index.html').read_text().replace('__TOKEN__',token).replace('__DYNAMIC_DISABLED__','' if allow_dynamic else 'disabled').replace('__DYNAMIC_STATUS__','起動時に明示許可済み。信頼するコードのみ。' if allow_dynamic else '動的実行は初期状態で無効。使用する場合は専用のローカル起動許可が必要。')
  class H(BaseHTTPRequestHandler):
+  def setup(self):
+   self.request.settimeout(15);super().setup()
   def log_message(self,*a):pass
   def send(self,status,body,ct):
    self.send_response(status);self.send_header('Content-Type',ct);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");self.end_headers();self.wfile.write(body)
-  def valid(self):return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}'
+  def valid(self):return self.headers.get_all('Host')==[f'127.0.0.1:{self.server.server_port}']
   def do_GET(self):
    if self.path!='/' or not self.valid():self.send(403,b'Forbidden','text/plain');return
    self.send(200,page.encode(),'text/html; charset=utf-8')
   def do_POST(self):
    origin=f'http://127.0.0.1:{self.server.server_port}'
-   if not self.valid() or self.headers.get('Origin')!=origin or self.headers.get('X-VC-Token')!=token or self.path not in ('/analyze','/project-preflight'):self.send(403,b'Forbidden','text/plain');return
+   if not self.valid() or self.headers.get_all('Origin')!=[origin] or self.headers.get_all('X-VC-Token')!=[token] or self.path not in ('/analyze','/project-preflight'):self.send(403,b'Forbidden','text/plain');return
    try:
     self.connection.settimeout(15)
-    size=int(self.headers.get('Content-Length','0'));name=self.headers.get('X-VC-Name','')
+    length=self.headers.get_all('Content-Length') or []
+    names=self.headers.get_all('X-VC-Name') or []
+    if len(length)!=1 or not re.fullmatch(r'[1-9][0-9]{0,9}',length[0]) or len(names)!=1:raise ValueError('ambiguous framing')
+    size=int(length[0]);name=names[0]
+    dynamic=self.headers.get_all('X-VC-Dynamic') or []
+    if len(dynamic)>1 or (dynamic and dynamic[0] not in ('yes','no')):raise ValueError('ambiguous execution consent')
+    if dynamic==['yes'] and not allow_dynamic:raise ValueError('dynamic execution disabled by local runtime policy')
+    deadline=time.monotonic()+120
+    def chunks(n):
+     left=n
+     while left:
+      remaining=deadline-time.monotonic()
+      if remaining<=0:raise ValueError('upload total time limit')
+      self.connection.settimeout(min(15,remaining))
+      chunk=self.rfile.read1(min(left,1024*1024))
+      if not chunk:raise ValueError('truncated input')
+      left-=len(chunk);yield chunk
     if self.headers.get('Transfer-Encoding') is not None or len(self.headers.get_all('Content-Length') or [])!=1:raise ValueError("ambiguous framing")
     if self.path=='/project-preflight':
      if not 1<=size<=project_preflight.MAX_COMPRESSED or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..'):raise ValueError("project intake limit")
      with tempfile.TemporaryFile() as f:
-      left=size
-      while left:
-       chunk=self.rfile.read(min(left,1024*1024))
-       if not chunk:raise ValueError("truncated input")
-       f.write(chunk);left-=len(chunk)
-      f.seek(0)
-      result=project_preflight.scan(f,size,name)
+      for chunk in chunks(size):f.write(chunk)
+      result=isolated_preflight(f,size,name)
      self.send(200,json.dumps(result).encode(),'application/json');return
     if not 1<=size<=MAX or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..'):raise ValueError()
-    b=self.rfile.read(size)
+    b=b''.join(chunks(size))
     if len(b)!=size:raise ValueError()
-    r=analyze(name,b,self.headers.get('X-VC-Dynamic')=='yes',images);self.send(200,json.dumps(r).encode(),'application/json')
+    r=analyze(name,b,dynamic==['yes'],images);self.send(200,json.dumps(r).encode(),'application/json')
    except Exception:self.send(400,b'{"error":"Unsupported or incomplete input"}','application/json')
  server=HTTPServer(('127.0.0.1',0),H);print(f'http://127.0.0.1:{server.server_port}/',flush=True);server.serve_forever()
 if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('--images',type=pathlib.Path,required=True);a=ap.parse_args();images=json.loads(a.images.read_text())
+ ap=argparse.ArgumentParser();ap.add_argument('--images',type=pathlib.Path,required=True);ap.add_argument('--allow-dynamic',action='store_true',help='local explicit opt-in; only use trusted code');a=ap.parse_args();images=json.loads(a.images.read_text())
  if set(images)!=set(GROUP.values())|{'dtrack-server'}:raise SystemExit('Explicit image IDs required for the six local runtime groups')
  if any(not re.fullmatch(r'sha256:[a-f0-9]{64}',v) for v in images.values()):raise SystemExit('Immutable local image IDs only')
- serve(images)
+ serve(images,a.allow_dynamic)
