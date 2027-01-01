@@ -1,0 +1,5 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libmagic1 libxml2 libxslt1.1 zlib1g libgomp1 && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir scancode-toolkit==32.5.0
+COPY five_entry.py /opt/vc-entry.py
+ENTRYPOINT ["python3","-I","/opt/vc-entry.py"]

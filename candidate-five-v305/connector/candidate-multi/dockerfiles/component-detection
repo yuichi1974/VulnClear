@@ -1,0 +1,9 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+RUN git init /src && cd /src && git remote add origin https://github.com/microsoft/component-detection && git fetch --depth 1 origin bdf41de7c39f3bd04bb8d84dbfcdc4907cb17e56 && git checkout --detach FETCH_HEAD && test "$(git rev-parse HEAD)" = bdf41de7c39f3bd04bb8d84dbfcdc4907cb17e56
+WORKDIR /src
+RUN dotnet publish src/Microsoft.ComponentDetection/Microsoft.ComponentDetection.csproj -c Release -o /out --self-contained true -r linux-x64
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out /opt/detector
+COPY five_entry.py /opt/vc-entry.py
+ENTRYPOINT ["python3","-I","/opt/vc-entry.py"]
