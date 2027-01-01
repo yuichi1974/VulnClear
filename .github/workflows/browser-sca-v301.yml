@@ -15,3 +15,4 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
       - run: python3 proof_sca_browser.py
+# Validate corrected deduplication
