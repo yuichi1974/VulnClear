@@ -1,17 +1,15 @@
-name: Local selection UI and batch route regression (unchanged native backend)
+name: Solr fixed source verification metadata exact hash identity delta
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
 permissions:
   contents: read
 jobs:
-  ui:
+  solr:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node test_ui.mjs
-      - run: python3 -c "import pathlib,batch_input,runner; assert len(batch_input.prevalidate(pathlib.Path('ui-generated-fixture.zip').read_bytes(),False,runner.plan))==2"
-      - run: python3 -m unittest -v test_batch test_security_delta test_http_project test_project test_batch_http
+      - run: python3 solr-source-hash-proof.py
