@@ -7,7 +7,7 @@ try:
   while b:=r.read(1024*1024):
    n+=len(b);assert n<=pin['bytes'];h.update(b);f.write(b)
  assert n==pin['bytes'] and h.hexdigest()==pin['sha256']
- subprocess.run(['docker','build','--build-arg','PRODUCT='+target,'--build-arg','SOURCE_SHA='+pin['sha256'],'--build-arg','SOURCE_COMMIT='+pin['commit'],'-t','vc-real:proof','-f','native/Dockerfile.products','native'],check=True)
+ subprocess.run(['docker','build','--build-arg','PRODUCT='+target,'--build-arg','SOURCE_SHA='+pin['sha256'],'-t','vc-real:proof','-f','native/Dockerfile.products','native'],check=True)
 finally:a.unlink(missing_ok=True)
 subprocess.run(['docker','build','-t','vc-real-blint:proof','-f','native/Dockerfile.blint','native'],check=True)
 def image(tag):return subprocess.check_output(['docker','image','inspect','--format','{{.Id}}',tag],text=True).strip()
