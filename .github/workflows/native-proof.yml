@@ -1,15 +1,16 @@
-name: OpenCV configured build full staged ELF streaming QA
+name: One local bounded upload all 11 official engine QA
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
 permissions:
   contents: read
 jobs:
-  build:
+  batch:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 build-proof.py opencv-5.1.0
+      - run: python3 -m unittest -v test_batch test_security_delta test_http_project test_project
+      - run: python3 proof.py all

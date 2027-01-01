@@ -2,6 +2,7 @@
 import math,time,sys,argparse,base64,hashlib,json,os,pathlib,re,resource,secrets,subprocess,tempfile,io,zipfile,stat
 from http.server import BaseHTTPRequestHandler,HTTPServer
 import project_preflight
+import batch_input
 MAX=8*1024*1024
 MAX_ELF=320*1024*1024
 OUT=16*1024*1024
@@ -197,7 +198,7 @@ def serve(images,allow_dynamic=False):
    self.send(200,page.encode(),'text/html; charset=utf-8')
   def do_POST(self):
    origin=f'http://127.0.0.1:{self.server.server_port}'
-   if not self.valid() or self.headers.get_all('Origin')!=[origin] or self.headers.get_all('X-VC-Token')!=[token] or self.path not in ('/analyze','/project-preflight','/analyze-elf'):self.send(403,b'Forbidden','text/plain');return
+   if not self.valid() or self.headers.get_all('Origin')!=[origin] or self.headers.get_all('X-VC-Token')!=[token] or self.path not in ('/analyze','/project-preflight','/analyze-elf','/analyze-batch'):self.send(403,b'Forbidden','text/plain');return
    try:
     self.connection.settimeout(15)
     length=self.headers.get_all('Content-Length') or []
@@ -218,6 +219,11 @@ def serve(images,allow_dynamic=False):
       if not chunk:raise ValueError('truncated input')
       left-=len(chunk);yield chunk
     if self.headers.get('Transfer-Encoding') is not None or len(self.headers.get_all('Content-Length') or [])!=1:raise ValueError("ambiguous framing")
+    if self.path=='/analyze-batch':
+     if not 1<=size<=batch_input.MAX_ARCHIVE or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or not name.lower().endswith('.vc-input.zip'):raise ValueError('batch intake limit')
+     b=b''.join(chunks(size))
+     result=batch_input.run(b,dynamic==['yes'],images,plan,analyze,ALL)
+     self.send(200,batch_input.encoded(result),'application/json');return
     if self.path=='/analyze-elf':
      if not 64<=size<=MAX_ELF or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..') or dynamic==['yes']:raise ValueError('ELF intake limit')
      with tempfile.TemporaryFile() as f:

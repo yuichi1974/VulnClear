@@ -1,0 +1,7 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+WORKDIR /app
+COPY Direct.csproj Program.cs NuGet.Config ./
+RUN --network=none dotnet build Direct.csproj --configuration Release --output /runner --configfile NuGet.Config
+ENV HOME=/tmp DOTNET_CLI_HOME=/tmp DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 NUGET_PACKAGES=/tmp/packages
+USER 65534:65534
+ENTRYPOINT ["/bin/bash","-c","set -eu; case \"$1\" in package|assets|csharp) ;; *) exit 2 ;; esac; cat > /tmp/input; exec dotnet /runner/Direct.dll \"$1\" /tmp/input","runner"]
