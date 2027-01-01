@@ -1,16 +1,15 @@
-name: One local bounded upload all 11 official engine QA
+name: OpenSSH configured install ELF direct official comparison
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
 permissions:
   contents: read
 jobs:
-  batch:
+  openssh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -m unittest -v test_batch test_security_delta test_http_project test_project test_batch_http
-      - run: python3 proof.py all
+      - run: python3 actual-product.py

@@ -1,0 +1,6 @@
+FROM debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+RUN apt-get update && apt-get install -y --no-install-recommends autoconf automake make clang-19 llvm-19 libc6-dev libssl-dev zlib1g-dev pkg-config binutils ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY openssh.tar.gz /source.tar.gz
+RUN echo '8929f96a3b412c410e1a5f1d788252e51c44c13233d18529b98b56e00db5703c  /source.tar.gz' | sha256sum -c
+RUN --network=none mkdir /build /stage && tar -xzf /source.tar.gz --strip-components=1 -C /build && cd /build && autoreconf -fi && CC=clang-19 CFLAGS='-O1 -g0' ./configure --prefix=/usr/local --without-pam --without-kerberos5 && make -j2 && make DESTDIR=/stage install-nokeys
+USER 65534:65534
