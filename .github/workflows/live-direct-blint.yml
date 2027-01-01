@@ -1,0 +1,18 @@
+name: Published VulnClear direct BLint readback
+on:
+  push:
+    branches: ['qa/direct-official-blint-20270101']
+    paths: ['.github/workflows/live-direct-blint.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker build --tag vc-direct-blint -f native/Dockerfile.blint native
+      - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: python3 live_browser_proof.py
