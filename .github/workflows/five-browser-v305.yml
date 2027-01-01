@@ -97,7 +97,7 @@ jobs:
           data=pathlib.Path(name).read_bytes()
           images={engine:pathlib.Path('image-id').read_text().strip()}
           if pathlib.Path('blint-image-id').exists():images['blint']=pathlib.Path('blint-image-id').read_text().strip()
-          child=subprocess.Popen([sys.executable,'-c','import json,sys,five_extension; from direct_bridge import serve; images=json.loads(sys.argv[1]);five_extension.install(images);serve(next(iter(images.values())),images=images)',json.dumps(images)],stdout=subprocess.PIPE,text=True)
+          child=subprocess.Popen([sys.executable,'-c','import json,sys; sys.path.insert(0,"candidate-multi"); import five_extension; from direct_bridge import serve; images=json.loads(sys.argv[1]);five_extension.install(images);serve(next(iter(images.values())),images=images)',json.dumps(images)],stdout=subprocess.PIPE,text=True)
           html="""<!doctype html><input id=code type=password><button id=connect>Connect</button><input id=file type=file disabled><pre id=out></pre><script type=module>import {connectMulti,runDirectMulti} from '/official-direct-local.mjs';let token;const q=id=>document.getElementById(id);q('connect').onclick=async()=>{try{token=q('code').value;const c=await connectMulti(token,AbortSignal.timeout(20000));q('file').disabled=false;q('out').textContent=JSON.stringify(c)}catch(e){q('out').textContent='not executed: '+e.message}};q('file').onchange=async()=>{q('out').textContent='running';try{const r=await runDirectMulti(q('file').files[0],token,{signal:AbortSignal.timeout(720000)});q('out').textContent=JSON.stringify(r)}catch(e){q('out').textContent='not executed: '+e.message}};</script>"""
           try:
            assert child.stdout.readline().strip()=='http://127.0.0.1:47653/'
