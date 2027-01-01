@@ -1,0 +1,55 @@
+name: v304 product-first home independent readback
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/ux-v304-after.yml']
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk && python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: |
+          python3 - <<'PY'
+          import base64,json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           b=p.chromium.launch()
+           for lang in ('ja','en'):
+            en=lang=='en'
+            for w,h in ((390,844),(768,1024),(1280,900)):
+             c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1)
+             page=c.new_page()
+             page.goto('https://vulnclear.com'+('/en' if en else '/'),wait_until='domcontentloaded')
+             page.locator('.vc-engine-intro').wait_for()
+             assert 'v304' in page.locator('body').inner_text()
+             assert page.locator('.vc-engine-number').inner_text().strip()=='18'
+             assert '13' in page.locator('.vc-engine-summary').inner_text() and '5' in page.locator('.vc-engine-summary').inner_text()
+             assert page.locator('#vc-home-title').is_visible()
+             order=page.evaluate("""() => {const hero=document.querySelector('.vc-hero'),engine=document.querySelector('#home-official-engines');return Boolean(hero.compareDocumentPosition(engine)&Node.DOCUMENT_POSITION_FOLLOWING)}""")
+             assert order
+             assert not page.locator('.vc-engine-intro-details').evaluate('(x)=>x.open')
+             assert not page.locator('.vc-engine-intro-details nav').is_visible()
+             actions=page.locator('.vc-primary-actions')
+             assert actions.locator('a').count()==2
+             assert 'trial=sample' in actions.locator('a').nth(0).get_attribute('href')
+             assert 'design-analysis' in actions.locator('a').nth(1).get_attribute('href')
+             expected=page.evaluate("""() => {const e=document.querySelector('.vc-engine-intro'),t=document.querySelector('#vc-home-title'),a=document.querySelector('.vc-primary-actions');return {width:innerWidth,scroll:document.documentElement.scrollWidth,heroTop:Math.round(t.getBoundingClientRect().top),ctaBottom:Math.round(a.getBoundingClientRect().bottom),engineTop:Math.round(e.getBoundingClientRect().top)}}""")
+             assert expected['scroll']<=w+1,expected
+             print('VC304',lang,w,expected)
+             page.wait_for_timeout(400)
+             s=base64.b64encode(page.screenshot(type='jpeg',quality=55)).decode()
+             for i in range(0,len(s),4000):print('VC304_IMAGE',lang,w,i//4000,s[i:i+4000])
+             page.locator('.vc-engine-intro-details summary').click()
+             assert page.locator('.vc-engine-intro-details nav a').count()==7
+             if w==390:
+              page.locator('.vc-primary-actions a').nth(0).click()
+              assert 'trial=sample' in page.url
+              page.go_back()
+              page.locator('.vc-primary-actions a').nth(1).click()
+              assert 'design-analysis' in page.url
+             c.close()
+           b.close()
+          PY
