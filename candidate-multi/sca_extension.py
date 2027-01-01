@@ -25,7 +25,7 @@ if engine=='syft':
 else:
  import shutil
  shutil.copytree('/opt/vc-db','/tmp/trivy-cache')
- args=['trivy','image','--input',str(path),'--cache-dir','/tmp/trivy-cache','--scanners','vuln','--skip-db-update','--skip-java-db-update','--offline-scan','--skip-version-check','--disable-telemetry','--list-all-pkgs','--format','json','--timeout','120s']
+ args=['trivy','image','--input',str(path),'--cache-dir','/tmp/trivy-cache','--scanners','vuln','--skip-db-update','--skip-java-db-update','--offline-scan','--skip-version-check','--disable-telemetry','--cache-backend','memory','--list-all-pkgs','--format','json','--timeout','120s']
  v='0.68.2'
 with tempfile.TemporaryFile() as out:
  subprocess.run(args,env=env,stdout=out,stderr=sys.stderr,check=True,timeout=150)
@@ -62,6 +62,17 @@ def install():
    return [(e,[e]) for e in SCA]
   return old(name,data,dynamic)
  runner.plan=plan
+ old_execute=runner.execute
+ def execute(engine,args,data,images):
+  if engine!='trivy':return old_execute(engine,args,data,images)
+  ref=runner.authed_image(images['sca']);name='vulnclear-local-'+runner.secrets.token_hex(12)
+  flags=runner.container_flags(name,mem='4g')
+  flags[flags.index('/tmp:rw,nosuid,nodev,exec,size=512m,mode=1777')]='/tmp:rw,nosuid,nodev,noexec,size=1536m,mode=1777'
+  try:
+   b=runner.cli(flags+['-i',ref,*args],data,timeout=240)
+   return {'engine':engine,'status':'executed','runtimeDigest':ref.split(':')[1],'inputSha256':runner.sha(data),'result':json.loads(b),'rawOutputSha256':runner.sha(b)}
+  finally:runner.cleanup(name)
+ runner.execute=execute
  runner.GROUP.update({e:'sca' for e in SCA})
  runner.ALL=tuple(runner.GROUP)
 if __name__=='__main__':
