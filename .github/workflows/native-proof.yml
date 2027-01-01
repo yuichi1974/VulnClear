@@ -1,15 +1,15 @@
-name: Actual Solr distribution component import QA
+name: Actual Solr isolated HTTP capture and offline ZAP QA
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
 permissions:
   contents: read
 jobs:
-  dtrack:
+  zap:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 solr-proof.py
+      - run: python3 solr-zap-proof.py
