@@ -1,4 +1,4 @@
-import gzip,json,pathlib,re,subprocess,sys,tempfile,urllib.request,os
+import base64,gzip,json,pathlib,re,subprocess,sys,tempfile,urllib.request,os
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'candidate-multi'))
@@ -21,10 +21,17 @@ with tempfile.TemporaryDirectory() as d:
   with sync_playwright() as pw:
    browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
    for lang in ('ja','en'):
-    context=browser.new_context(viewport={'width':390,'height':844});page=context.new_page()
+    context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True);page=context.new_page()
     try:context.grant_permissions(['local-network-access'],origin='https://vulnclear.com')
     except Exception:pass
     page.goto('https://vulnclear.com/'+('en' if lang=='en' else ''),wait_until='domcontentloaded')
+    page.get_by_role('link',name='Try 100 sample components' if lang=='en' else 'サンプル100件で試す',exact=True).first.wait_for()
+    size=page.evaluate('({window:innerWidth,document:document.documentElement.scrollWidth,height:innerHeight})')
+    primary=page.get_by_role('link',name='Try 100 sample components' if lang=='en' else 'サンプル100件で試す',exact=True).first.bounding_box()
+    print('VC_MOBILE_V301',json.dumps({'lang':lang,'size':size,'primary':primary,'count':page.locator('.vc-engine-number').inner_text()}))
+    assert size['document']<=391 and primary and primary['y']<844
+    shot=base64.b64encode(page.screenshot(type='jpeg',quality=55)).decode()
+    for i in range(0,len(shot),4000):print('VC_MOBILE_IMAGE',lang,i//4000,shot[i:i+4000])
     page.get_by_role('link',name='Analyze with official engines' if lang=='en' else '公式エンジンで解析',exact=True).first.click()
     section=page.locator('#official-engine-direct');section.locator('input[type=password]').wait_for(timeout=90000)
     section.locator('input[type=password]').fill(token);section.get_by_role('button',name='Connect' if lang=='en' else '接続',exact=True).click()
