@@ -23,8 +23,8 @@ if engine=='syft':
  args=['syft','scan','docker-archive:'+str(path),'-o','syft-json']
  v='1.38.2'
 else:
- import shutil
- shutil.copytree('/opt/vc-db','/tmp/trivy-cache')
+ pathlib.Path('/tmp/trivy-cache').mkdir()
+ pathlib.Path('/tmp/trivy-cache/db').symlink_to('/opt/vc-db/db',target_is_directory=True)
  args=['trivy','image','--input',str(path),'--cache-dir','/tmp/trivy-cache','--scanners','vuln','--skip-db-update','--skip-java-db-update','--offline-scan','--skip-version-check','--disable-telemetry','--cache-backend','memory','--list-all-pkgs','--format','json','--timeout','120s']
  v='0.68.2'
 with tempfile.TemporaryFile() as out:
