@@ -1,0 +1,23 @@
+name: Isolated public native engine proof
+on:
+  push:
+    branches: ['qa/native-engine-zero-cost-20270101']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        group: [llvm, dotnet, blint, zap, dtrack-client]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Public fixture native execution
+        env:
+          VC_PUBLIC_PROOF: '1'
+        run: python3 proof.py "${{ matrix.group }}"
