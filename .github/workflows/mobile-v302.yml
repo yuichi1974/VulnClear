@@ -1,0 +1,34 @@
+name: v302 count display readback
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/mobile-v302.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk && python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: |
+          python3 - <<'PY'
+          import base64,json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           browser=p.chromium.launch()
+           for lang,sample in [('ja','サンプル100件で試す'),('en','Try 100 sample components')]:
+            ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+            page=ctx.new_page();page.goto('https://vulnclear.com/'+('en' if lang=='en' else ''),wait_until='domcontentloaded')
+            page.get_by_role('link',name=sample,exact=True).first.wait_for()
+            assert page.locator('.vc-engine-number').inner_text().strip()=='13'
+            assert 'v302' in page.locator('header').inner_text()
+            size=page.evaluate('({window:innerWidth,document:document.documentElement.scrollWidth,height:innerHeight})')
+            box=page.get_by_role('link',name=sample,exact=True).first.bounding_box()
+            assert size['document']<=391 and box and box['y']<844
+            print('VC_MOBILE_V302',json.dumps({'lang':lang,'size':size,'primary':box,'count':13}))
+            shot=base64.b64encode(page.screenshot(type='jpeg',quality=55)).decode()
+            for i in range(0,len(shot),4000):print('VC_MOBILE_IMAGE',lang,i//4000,shot[i:i+4000])
+            ctx.close()
+           browser.close()
+          PY
