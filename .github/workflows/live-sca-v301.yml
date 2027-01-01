@@ -1,0 +1,17 @@
+name: Live public direct SCA readback
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/live-sca-v301.yml']
+permissions:
+  contents: read
+jobs:
+  live-sca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk && python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: python3 live_sca_browser.py
