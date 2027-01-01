@@ -1,0 +1,17 @@
+name: Candidate browser direct SCA evidence
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/browser-sca-v301.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: python3 proof_sca_browser.py
