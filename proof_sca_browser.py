@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as d:
    page.locator('#code').fill(token);page.locator('#connect').click();page.wait_for_function("document.querySelector('#out').textContent !== ''",timeout=30000);assert page.locator('#out').inner_text()=='connected'
    page.locator('#file').set_input_files({'name':'alpine.docker.tar.gz','mimeType':'application/octet-stream','buffer':data});page.wait_for_function("!['connected','running'].includes(document.querySelector('#out').textContent)",timeout=730000)
    out=json.loads(page.locator('#out').inner_text());assert out['digest']==runner.sha(data);assert {r['engine'] for r in out['receipts']}=={'syft','trivy'};assert all(r['status']=='executed' for r in out['reports'])
-   candidates=[r for r in out['output']['officialEvidence'] if r['kind']=='component-candidate'];assert any('busybox' in r['identity'] for r in candidates)
+   candidates=[r for r in out['output']['officialEvidence'] if r['kind']=='component-candidate'];assert len(candidates)==14 and all(len(r['provenance'])==2 for r in candidates)
    print('VC_SCA_BROWSER',json.dumps({'sha256':out['digest'],'engines':['syft','trivy'],'candidates':len(candidates),'bothProvenances':sum(len(r['provenance'])==2 for r in candidates),'actualBrowser':True,'productionUI':False,'dynamic':False}))
    page.locator('#file').set_input_files({'name':'bad.docker.tar.gz','mimeType':'application/octet-stream','buffer':b'not an archive'});page.wait_for_function("document.querySelector('#out').textContent.startsWith('not executed:')",timeout=30000)
    print('VC_SCA_INVALID_REJECTED')
