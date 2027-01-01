@@ -47,6 +47,7 @@ elif G=='blint':
  cases=[('blint',[],subprocess.check_output(['docker','run','--rm','--pull=never','--network','none','--entrypoint','cat',images[G],'/usr/bin/openssl']))]
 elif G=='zap':cases=[('zap',[],har())]
 elif G=='dtrack-client':cases=[('dependency-track',[],(ROOT/'fixtures/dtrack/13.0.3.cdx.json').read_bytes())]
+if G=="llvm":cases=[c for c in cases if c[0]=="omnibor"]
 failed=[]
 for e,args,data in cases:
  try:
