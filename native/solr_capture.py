@@ -5,7 +5,7 @@ env={**os.environ,'SOLR_LOGS_DIR':'/tmp/logs','SOLR_PID_DIR':'/tmp','SOLR_JETTY_
 url='http://127.0.0.1:8983/solr/admin/info/system?wt=json'
 pathlib.Path('/tmp/logs').mkdir()
 with open('/tmp/start.log','wb') as log:
- proc=subprocess.Popen(['/opt/solr/bin/solr','start','-f','--user-managed','-p','8983','-s',str(home)],env=env,stdout=log,stderr=subprocess.STDOUT)
+ proc=subprocess.Popen(['/opt/solr/bin/solr','start','-f','--user-managed','-p','8983','--solr-home',str(home)],env=env,stdout=log,stderr=subprocess.STDOUT)
  try:
   end=time.monotonic()+150
   while True:
