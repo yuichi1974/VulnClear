@@ -16,7 +16,7 @@ def plan(name,data,dynamic=False):
  if n.endswith('.csrc.zip') and data.startswith(b'PK\x03\x04'):return [('clang',[]),('clang-static-analyzer',[]),('omnibor',[])]+([(e,[]) for e in ('asan','ubsan','llvm-cov')] if dynamic else [])
  if n.endswith('.cs'):return [('roslyn',['csharp'])]
  if n.endswith('.nupkg'):return [('nuget',['package'])]
- if data[:4]==b'\x7fELF' or data[:2]==b'MZ' or data[:4].hex() in ('feedface','feedfacf','cefaedfe','cffaedfe'):return [('blint',[])]
+ if data[:4]==b'\x7fELF':return [('blint',[])]
  if n.endswith(('.har','.json')):
   x=json.loads(data)
   if n.endswith('.har') and isinstance(x.get('log',{}).get('entries'),list):return [('zap',[])]
@@ -28,8 +28,7 @@ def cli(args,data=b'',timeout=20):
  with tempfile.TemporaryFile() as o,tempfile.TemporaryFile() as e:
   p=subprocess.run(DOCKER+args,input=data,stdout=o,stderr=e,timeout=timeout,preexec_fn=limits,env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'HOME':os.environ.get('HOME','/tmp'),'LANG':'C.UTF-8'})
   o.seek(0);b=o.read(OUT+1)
-  if len(b)>OUT or p.returncode:
-   e.seek(0);raise RuntimeError('Docker/tool failed or output truncated'+((' : '+e.read(2000).decode(errors='replace')) if os.environ.get('VC_PUBLIC_PROOF')=='1' else ''))
+  if len(b)>OUT or p.returncode:raise RuntimeError('Docker/tool failed or output truncated')
   return b
 def authed_image(ref):
  if not re.fullmatch(r'sha256:[a-f0-9]{64}',ref):raise ValueError('local immutable image ID required')
@@ -72,11 +71,17 @@ def bundle_for(reports,data):
    if raw.get("archiveSha256")!=primary or v.get("sourceSha256")!=sha(data):raise ValueError("archive binding")
    extra["input.a"]=v["artifacts"]["input.a"]
   if e=="dependency-track":
-   # Existing v290 normalization explicitly supports only one component with SHA-256.
-   rows=v["records"]
-   if len(rows)!=1 or v["declaredComponentCount"]!=1 or not re.fullmatch(r"[a-f0-9]{64}",rows[0].get("sha256") or "") or not all(rows[0].get(k) for k in ("name","version","purl")):
+   rows=v["records"];declared_rows=json.loads(data)["components"]
+   def identity(c):
+    return (c.get("name"),c.get("version"),c.get("purl"),c.get("sha256"))
+   def declared_identity(c):
+    hashes=[h.get("content") for h in c.get("hashes",[]) if h.get("alg")=="SHA-256"]
+    return (c.get("name"),c.get("version"),c.get("purl"),hashes[0] if len(hashes)==1 else None)
+   n=len(declared_rows)
+   actual=[identity(c) for c in rows];expected=[declared_identity(c) for c in declared_rows]
+   if not 1<=n<=1000 or len(rows)!=n or v["declaredComponentCount"]!=n or v["readbackComponentCount"]!=n or any(not all(isinstance(x,str) and x for x in y) or not re.fullmatch(r"[a-f0-9]{64}",y[3]) for y in actual+expected) or len(set(actual))!=n or sorted(actual)!=sorted(expected):
     unsupported.append(e);continue
-   c=rows[0];raw={"version":v["version"],"records":[{"name":c["name"],"version":c["version"],"purl":c["purl"],"sha256":c["sha256"],"bomSha256":v["bomSha256"],"componentCount":1}]}
+   raw={"version":v["version"],"records":[{"name":name,"version":ver,"purl":purl,"sha256":digest,"bomSha256":v["bomSha256"],"componentCount":n} for name,ver,purl,digest in actual]}
   declared=raw.get("archiveSha256") if e=="omnibor" else raw.get("inputSha256") if e!="dependency-track" else raw["records"][0]["bomSha256"]
   if declared!=primary:raise ValueError("raw input binding")
   config=json.dumps({"engine":e,"configuration":raw.get("configuration",v.get("configuration","local-default-profile")),"settings":raw.get("settings",{})},sort_keys=True,separators=(",",":"))

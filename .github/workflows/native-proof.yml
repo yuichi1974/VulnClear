@@ -1,4 +1,4 @@
-name: Isolated public native engine proof
+name: Isolated public file-upload to official Docker engine proof
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        group: [llvm, blint]
+        group: [llvm, dotnet, blint, zap, dtrack-client]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
