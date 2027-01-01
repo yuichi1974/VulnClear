@@ -1,0 +1,38 @@
+name: Official SCA archive direct adapter QA
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/direct-sca-v301.yml']
+permissions:
+  contents: read
+jobs:
+  sca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          PYTHONPATH="$PWD:$PWD/candidate-multi" python3 - <<'PY'
+          import pathlib, tempfile, subprocess, gzip, json, sys
+          sys.path.insert(0,'candidate-multi')
+          import sca_extension as s, runner
+          s.install()
+          with tempfile.TemporaryDirectory() as d:
+           ref=s.prepare(pathlib.Path(d)/'unused.json')
+           subprocess.run(['docker','pull','alpine:3.20'],check=True)
+           p=pathlib.Path(d)/'alpine.docker.tar'
+           subprocess.run(['docker','save','-o',str(p),'alpine:3.20'],check=True)
+           data=gzip.compress(p.read_bytes())
+           assert len(data)<=runner.MAX
+           result=runner.analyze('alpine.docker.tar.gz',data,False,{'sca':ref})
+           assert {r['engine'] for r in result['reports'] if r['status']=='executed'}=={'syft','trivy'},result['reports']
+           sy=next(r['result']['report'] for r in result['reports'] if r['engine']=='syft')
+           tr=next(r['result']['report'] for r in result['reports'] if r['engine']=='trivy')
+           a={(p['name'],p['version']) for p in sy['artifacts']}
+           b={(p['Name'],p['Version']) for r in tr['Results'] for p in r.get('Packages',[])}
+           assert a & b and any(n=='busybox' for n,v in a & b)
+           assert result['bundleForV290'] and not result['normalizationUnsupported']
+           print('VC_SCA_EXECUTED',json.dumps({'image':ref,'input':result['sourceSha256'],'syft':len(a),'trivy':len(b),'common':sorted(a&b),'engines':['syft','trivy']}))
+          PY
