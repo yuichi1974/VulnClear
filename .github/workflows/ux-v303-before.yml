@@ -1,0 +1,35 @@
+name: UX v302 baseline (read only)
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/ux-v303-before.yml']
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk && python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: |
+          python3 - <<'PY'
+          import base64,json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           b=p.chromium.launch()
+           for lang in ('ja','en'):
+            for w,h in ((390,844),(768,1024),(1280,900)):
+             c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1)
+             for route in ('search','products'):
+              page=c.new_page();path=('/en/search' if lang=='en' else '/search') if route=='search' else '/products'+('?lang=en' if lang=='en' else '')
+              page.goto('https://vulnclear.com'+path,wait_until='domcontentloaded')
+              if route=='search':page.get_by_role('button',name='Watchlist' if lang=='en' else '重点監視',exact=True).first.click()
+              else:page.locator('#sbom-registry').wait_for()
+              page.wait_for_timeout(500)
+              print('VC_BASE',lang,w,route,page.evaluate('({w:innerWidth,scroll:document.documentElement.scrollWidth})'))
+              shot=base64.b64encode(page.screenshot(type='jpeg',quality=45)).decode()
+              for i in range(0,len(shot),4000):print('VC_UX_IMAGE',lang,w,route,i//4000,shot[i:i+4000])
+              page.close()
+             c.close()
+           b.close()
+          PY
