@@ -1,11 +1,32 @@
-name: Isolated public file-upload to official Docker engine proof
+name: Isolated VSB-10 source scope and input safety proof
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
 permissions:
   contents: read
 jobs:
-  native:
+  safety:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 safety.py
+  vbs10:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        product: [obs-33.0.3, blender-5.3.0, godot-4.8-stable, vlc-3.0.24, wireshark-5.0.1, opencv-5.1.0, cmake-4.5.2, node-26.15.1, openssh-10.7p2, solr-10.1.0]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 product-scope.py "${{ matrix.product }}"
+  regression:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -17,7 +38,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Public fixture native execution
-        env:
-          VC_PUBLIC_PROOF: '1'
-        run: python3 proof.py "${{ matrix.group }}"
+      - run: python3 proof.py "${{ matrix.group }}"

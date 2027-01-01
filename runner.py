@@ -1,5 +1,5 @@
 """Local-only execution candidate. No cloud APIs, pull, build, remote Docker, shell expansion or public listener."""
-import argparse,base64,hashlib,json,os,pathlib,re,resource,secrets,subprocess,tempfile
+import argparse,base64,hashlib,json,os,pathlib,re,resource,secrets,subprocess,tempfile,io,zipfile,stat
 from http.server import BaseHTTPRequestHandler,HTTPServer
 MAX=8*1024*1024
 OUT=16*1024*1024
@@ -9,20 +9,68 @@ ALL=tuple(GROUP)
 SERVER='dependencytrack/apiserver@sha256:13ef5f62b41e3c6a2a3bf401b7bb8d34da15b28c29cde425a2ccbf13643e026c'
 DOCKER=['docker','--host','unix:///var/run/docker.sock']
 def sha(b):return hashlib.sha256(b).hexdigest()
+def safe_text(data):
+ if b"\x00" in data:raise ValueError("NUL in text")
+ data.decode("utf-8-sig",errors="strict")
+def strict_json(data):
+ safe_text(data)
+ def pairs(items):
+  result={}
+  for key,value in items:
+   if key in result:raise ValueError("duplicate JSON key")
+   result[key]=value
+  return result
+ def bad(value):raise ValueError("nonfinite JSON number")
+ x=json.loads(data,object_pairs_hook=pairs,parse_constant=bad)
+ stack=[(x,0)];count=0
+ while stack:
+  v,d=stack.pop();count+=1
+  if d>64 or count>250000:raise ValueError("JSON complexity limit")
+  if isinstance(v,dict):stack.extend((z,d+1) for z in v.values())
+  elif isinstance(v,list):stack.extend((z,d+1) for z in v)
+ return x
+def validate_zip(data,source=False):
+ with zipfile.ZipFile(io.BytesIO(data)) as z:
+  members=z.infolist();limit=8*1024*1024 if source else 64*1024*1024
+  if not 1<=len(members)<=(32 if source else 4096):raise ValueError("ZIP member limit")
+  total=0;names=set();c=0
+  for i in members:
+   name=i.filename
+   if len(name)>512 or "\\" in name or name.startswith("/") or ":" in name or any(p in ("","..",".") for p in name.rstrip("/").split("/")) or any(ord(ch)<32 for ch in name):raise ValueError("ZIP path")
+   if name.casefold().rstrip("/") in names:raise ValueError("duplicate ZIP name")
+   names.add(name.casefold().rstrip("/"))
+   if i.flag_bits&1 or i.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED):raise ValueError("ZIP encoding")
+   mode=stat.S_IFMT(i.external_attr>>16)
+   if mode not in (0,stat.S_IFREG,stat.S_IFDIR) or (i.is_dir() and not name.endswith("/")):raise ValueError("ZIP entry type")
+   total+=i.file_size
+   if total>limit or i.file_size>limit or (i.file_size>1024*1024 and i.file_size>200*max(1,i.compress_size)):raise ValueError("ZIP expanded limit")
+   if source:
+    if i.is_dir() or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}",name):raise ValueError("flat source package required")
+    if name.endswith((".c",".h")):safe_text(z.read(i));c+=name.endswith(".c")
+    elif name not in ("LICENSE","LICENSE.txt","README.md"):raise ValueError("unsupported source package entry")
+  if source and not 1<=c<=8:raise ValueError("C translation unit limit")
+  if not source and not any(n.endswith(".nuspec") for n in names):raise ValueError("NuGet manifest missing")
 def plan(name,data,dynamic=False):
  if not data or len(data)>MAX:raise ValueError('file limit')
+ if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}",name) or name in (".",".."):raise ValueError("file name")
  n=name.lower()
- if n.endswith('.c'):return [('clang',[]),('clang-static-analyzer',[]),('omnibor',[])]+([(e,[]) for e in ('asan','ubsan','llvm-cov')] if dynamic else [])
- if n.endswith('.csrc.zip') and data.startswith(b'PK\x03\x04'):return [('clang',[]),('clang-static-analyzer',[]),('omnibor',[])]+([(e,[]) for e in ('asan','ubsan','llvm-cov')] if dynamic else [])
- if n.endswith('.cs'):return [('roslyn',['csharp'])]
- if n.endswith('.nupkg'):return [('nuget',['package'])]
- if data[:4]==b'\x7fELF':return [('blint',[])]
+ if n.endswith('.c'):
+  safe_text(data);return [('clang',[]),('clang-static-analyzer',[]),('omnibor',[])]+([(e,[]) for e in ('asan','ubsan','llvm-cov')] if dynamic else [])
+ if n.endswith('.csrc.zip'):
+  validate_zip(data,True);return [('clang',[]),('clang-static-analyzer',[]),('omnibor',[])]+([(e,[]) for e in ('asan','ubsan','llvm-cov')] if dynamic else [])
+ if n.endswith('.cs'):safe_text(data);return [('roslyn',['csharp'])]
+ if n.endswith('.nupkg'):validate_zip(data);return [('nuget',['package'])]
+ if data[:4]==b'\x7fELF':
+  if len(data)<64 or data[4] not in (1,2) or data[5] not in (1,2) or data[6]!=1:raise ValueError("unsupported ELF header")
+  return [('blint',[])]
  if n.endswith(('.har','.json')):
-  x=json.loads(data)
-  if n.endswith('.har') and isinstance(x.get('log',{}).get('entries'),list):return [('zap',[])]
-  if n.endswith('project.assets.json') and isinstance(x.get('targets'),dict):return [('nuget',['assets'])]
-  if x.get('bomFormat')=='CycloneDX' and isinstance(x.get('components'),list):return [('dependency-track',[])]
- raise ValueError('unsupported format')
+  x=strict_json(data)
+  if not isinstance(x,dict):raise ValueError("JSON object required")
+  if n.endswith('.har') and isinstance(x.get('log'),dict) and isinstance(x['log'].get('entries'),list) and 1<=len(x['log']['entries'])<=1000:return [('zap',[])]
+  if n.endswith('project.assets.json') and isinstance(x.get('targets'),dict) and x['targets']:return [('nuget',['assets'])]
+  if x.get('bomFormat')=='CycloneDX' and isinstance(x.get('components'),list) and 1<=len(x['components'])<=1000:return [('dependency-track',[])]
+ raise ValueError('unsupported or empty format')
+
 def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(OUT,OUT));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
 def cli(args,data=b'',timeout=20):
  with tempfile.TemporaryFile() as o,tempfile.TemporaryFile() as e:
