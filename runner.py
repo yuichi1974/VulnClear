@@ -3,7 +3,6 @@ import math,time,sys,argparse,base64,hashlib,json,os,pathlib,re,resource,secrets
 from http.server import BaseHTTPRequestHandler,HTTPServer
 import project_preflight
 MAX=8*1024*1024
-MAX_ELF=320*1024*1024
 OUT=16*1024*1024
 DYNAMIC={'asan','ubsan','llvm-cov'}
 GROUP={'blint':'blint','nuget':'dotnet','roslyn':'dotnet','clang':'llvm','clang-static-analyzer':'llvm','asan':'llvm','ubsan':'llvm','llvm-cov':'llvm','omnibor':'llvm','zap':'zap','dependency-track':'dtrack-client'}
@@ -78,9 +77,9 @@ def plan(name,data,dynamic=False):
  raise ValueError('unsupported or empty format')
 
 def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(OUT,OUT));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-def cli(args,data=b'',timeout=20,source=None):
+def cli(args,data=b'',timeout=20):
  with tempfile.TemporaryFile() as o,tempfile.TemporaryFile() as e:
-  p=subprocess.run(DOCKER+args,**({'stdin':source} if source is not None else {'input':data}),stdout=o,stderr=e,timeout=timeout,preexec_fn=limits,env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'HOME':os.environ.get('HOME','/tmp'),'LANG':'C.UTF-8'})
+  p=subprocess.run(DOCKER+args,input=data,stdout=o,stderr=e,timeout=timeout,preexec_fn=limits,env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'HOME':os.environ.get('HOME','/tmp'),'LANG':'C.UTF-8'})
   o.seek(0);b=o.read(OUT+1)
   if len(b)>OUT or p.returncode:raise RuntimeError('Docker/tool failed or output truncated')
   return b
@@ -151,27 +150,6 @@ def analyze(name,data,dynamic,images):
   except Exception:reports.append({'engine':engine,'status':'failed_or_unavailable','inputSha256':sha(data)})
  bundle,artifacts,unmapped=bundle_for(reports,data)
  return {'bundleForV290':bundle,'additionalOriginalsBase64':artifacts,'normalizationUnsupported':unmapped,'schema':'vulnclear-local-native-run/1','sourceName':name,'sourceSha256':sha(data),'reports':reports,'notRun':[e for e in ALL if e not in dict(selected)],'cloudExecution':False,'wholeProductParity':False}
-def analyze_elf_stream(file,size,name,images):
- if not 64<=size<=MAX_ELF:raise ValueError('ELF limit')
- file.flush();file.seek(0);head=file.read(64)
- if len(head)!=64 or head[:4]!=b'\x7fELF' or head[4] not in (1,2) or head[5] not in (1,2) or head[6]!=1:raise ValueError('ELF header')
- file.seek(0);h=hashlib.sha256();n=0
- while b:=file.read(1024*1024):
-  n+=len(b)
-  if n>size:raise ValueError('ELF length')
-  h.update(b)
- if n!=size:raise ValueError('ELF length')
- digest=h.hexdigest();file.seek(0);ref=authed_image(images['blint']);name_id='vulnclear-local-'+secrets.token_hex(12)
- try:
-  output=cli(container_flags(name_id)+['-i',ref],timeout=300,source=file)
-  raw=json.loads(output)
-  if raw.get('inputSha256')!=digest:raise ValueError('ELF source binding')
- finally:cleanup(name_id)
- config=json.dumps({'engine':'blint','configuration':raw.get('configuration','local-default-profile'),'settings':raw.get('settings',{})},sort_keys=True,separators=(',',':'))
- entry={'engine':'blint','inputSha256':digest,'configurationSha256':sha(config.encode()),'runtimeDigest':ref.split(':')[1],'raw':json.dumps(raw,separators=(',',':'))}
- bundle={'schema':'vulnclear-official-engine-report-bundle/1','entries':[entry]}
- if len(json.dumps(bundle).encode())>8*1024*1024:raise ValueError('receipt size')
- return {'bundleForV290':bundle,'additionalOriginalsBase64':{},'normalizationUnsupported':[],'schema':'vulnclear-local-native-run/1','sourceName':name,'sourceSha256':digest,'reports':[{'engine':'blint','status':'executed','runtimeDigest':ref.split(':')[1],'inputSha256':digest,'result':raw,'rawOutputSha256':sha(output)}],'notRun':[e for e in ALL if e!='blint'],'cloudExecution':False,'wholeProductParity':False}
 def isolated_preflight(file,size,name):
  file.flush();file.seek(0)
  cmd=[sys.executable,'-I',str(pathlib.Path(__file__).with_name('preflight_worker.py')),str(file.fileno()),str(size),name]
@@ -197,7 +175,7 @@ def serve(images,allow_dynamic=False):
    self.send(200,page.encode(),'text/html; charset=utf-8')
   def do_POST(self):
    origin=f'http://127.0.0.1:{self.server.server_port}'
-   if not self.valid() or self.headers.get_all('Origin')!=[origin] or self.headers.get_all('X-VC-Token')!=[token] or self.path not in ('/analyze','/project-preflight','/analyze-elf'):self.send(403,b'Forbidden','text/plain');return
+   if not self.valid() or self.headers.get_all('Origin')!=[origin] or self.headers.get_all('X-VC-Token')!=[token] or self.path not in ('/analyze','/project-preflight'):self.send(403,b'Forbidden','text/plain');return
    try:
     self.connection.settimeout(15)
     length=self.headers.get_all('Content-Length') or []
@@ -218,12 +196,6 @@ def serve(images,allow_dynamic=False):
       if not chunk:raise ValueError('truncated input')
       left-=len(chunk);yield chunk
     if self.headers.get('Transfer-Encoding') is not None or len(self.headers.get_all('Content-Length') or [])!=1:raise ValueError("ambiguous framing")
-    if self.path=='/analyze-elf':
-     if not 64<=size<=MAX_ELF or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..') or dynamic==['yes']:raise ValueError('ELF intake limit')
-     with tempfile.TemporaryFile() as f:
-      for chunk in chunks(size):f.write(chunk)
-      result=analyze_elf_stream(f,size,name,images)
-     self.send(200,json.dumps(result).encode(),'application/json');return
     if self.path=='/project-preflight':
      if not 1<=size<=project_preflight.MAX_COMPRESSED or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..'):raise ValueError("project intake limit")
      with tempfile.TemporaryFile() as f:
