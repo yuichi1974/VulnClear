@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk && python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
       - run: |
           python3 - <<'PY'
           import base64,json
@@ -24,13 +24,13 @@ jobs:
             size=page.evaluate('({window:innerWidth,document:document.documentElement.scrollWidth,height:innerHeight})')
             a=page.get_by_role('link',name=sample,exact=True).first
             box=a.bounding_box()
-            print('VC_MOBILE',json.dumps({'lang':lang,'size':size,'sample':box,'engine':page.locator('.vc-engine-number').inner_text(),'industry':page.locator('select').first.bounding_box()}))
+            print('VC_MOBILE',json.dumps({'lang':lang,'size':size,'sample':box,'engine':page.locator('.vc-engine-number').inner_text(),'industry':page.locator('select:visible').last.bounding_box()}))
             shot=base64.b64encode(page.screenshot(type='jpeg',quality=55)).decode()
             for i in range(0,len(shot),4000):print('VC_MOBILE_IMAGE',lang,i//4000,shot[i:i+4000])
             print('VC_MOBILE_LAYOUT_PASS',lang,size['document']<=391 and box and box['y']<844)
             page.get_by_role('link',name=design,exact=True).first.click();page.wait_for_url('**/design-analysis**');print('VC_MOBILE_DESIGN',lang,page.url)
             page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=guide,exact=True).first.click();page.wait_for_url('**/guide**');print('VC_MOBILE_GUIDE',lang,page.url)
-            page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=sample,exact=True).first.click();page.wait_for_url('**/products**');page.wait_for_timeout(3000);print('VC_MOBILE_SAMPLE',lang,page.url,'100' in page.locator('body').inner_text())
+            page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=sample,exact=True).first.click();page.wait_for_url('**/products**');page.wait_for_timeout(3000);print('VC_MOBILE_SAMPLE',lang,page.url,'100' in page.locator('body').inner_text(),page.locator('body').inner_text()[-1500:].replace(chr(10),' '))
             ctx.close()
            browser.close()
           PY
