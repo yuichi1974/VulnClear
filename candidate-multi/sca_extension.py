@@ -36,9 +36,9 @@ if engine=='syft' and (report.get('descriptor',{}).get('version')!=v or not isin
 if engine=='trivy' and (report.get('SchemaVersion')!=2 or not isinstance(report.get('Results'),list)):raise ValueError('Trivy report')
 print(json.dumps({'schema':'vulnclear-native-sca/1','engine':engine,'version':v,'inputSha256':hashlib.sha256(data).hexdigest(),'configuration':'offline-docker-archive-v1','report':report},separators=(',',':')))
 '''.replace('import gzip,hashlib,io,json,os,pathlib,subprocess,sys','import gzip,hashlib,io,json,os,pathlib,subprocess,sys,tempfile')
-DF='''FROM ghcr.io/anchore/syft:v1.38.2 AS syft
-FROM aquasec/trivy:0.68.2 AS trivy
-FROM python:3.12-slim
+DF='''FROM ghcr.io/anchore/syft:v1.38.2@sha256:63a159108794114992136692c92155c7694f259aca814a92c187a4e025754b00 AS syft
+FROM aquasec/trivy:0.68.2@sha256:05d0126976bdedcd0782a0336f77832dbea1c81b9cc5e4b3a5ea5d2ec863aca7 AS trivy
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 COPY --from=syft /syft /usr/local/bin/syft
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 RUN syft version && trivy --version && trivy image --cache-dir /opt/vc-db --download-db-only --no-progress
