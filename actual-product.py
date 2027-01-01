@@ -17,7 +17,11 @@ product=image('vc-openssh-actual:proof');blint=image('vc-blint-actual:proof')
 def ver():
  return subprocess.run(['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--entrypoint','/stage/usr/local/bin/ssh',product,'-V'],capture_output=True,text=True,check=True).stderr.strip()
 version=ver();assert 'OpenSSH_10.7p2' in version,version
-tar=subprocess.check_output(['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--entrypoint','tar',product,'-C','/stage','-cf','-','.'])
+# Export staged files from a CREATED, never-started trusted image container.
+# No elevated execution and no installed product file-mode alteration.
+cid=subprocess.check_output(['docker','create','--network','none','--read-only','--cap-drop','ALL',product,'/bin/false'],text=True).strip()
+try:tar=subprocess.check_output(['docker','cp',cid+':/stage/.','-'])
+finally:subprocess.run(['docker','rm',cid],check=True,stdout=subprocess.DEVNULL)
 assert len(tar)<=64*1024*1024
 rows=[]
 with tarfile.open(fileobj=io.BytesIO(tar),mode='r:') as t,tempfile.TemporaryDirectory() as d:
