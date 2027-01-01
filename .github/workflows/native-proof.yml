@@ -1,15 +1,20 @@
-name: Isolated real OpenSSH variant build and ELF parity
+name: Isolated VSB10 full-archive local input proof
 on:
   push:
     branches: ['qa/native-engine-zero-cost-20270101']
 permissions:
   contents: read
 jobs:
-  product:
+  upload:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
+    strategy:
+      max-parallel: 5
+      fail-fast: false
+      matrix:
+        product: [obs-33.0.3, blender-5.3.0, godot-4.8-stable, vlc-3.0.24, wireshark-5.0.1, opencv-5.1.0, cmake-4.5.2, node-26.15.1, openssh-10.7p2, solr-10.1.0]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 actual-product.py
+      - run: python3 project-upload-proof.py "${{ matrix.product }}"

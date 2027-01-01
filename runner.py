@@ -1,6 +1,7 @@
 """Local-only execution candidate. No cloud APIs, pull, build, remote Docker, shell expansion or public listener."""
 import argparse,base64,hashlib,json,os,pathlib,re,resource,secrets,subprocess,tempfile,io,zipfile,stat
 from http.server import BaseHTTPRequestHandler,HTTPServer
+import project_preflight
 MAX=8*1024*1024
 OUT=16*1024*1024
 DYNAMIC={'asan','ubsan','llvm-cov'}
@@ -158,10 +159,22 @@ def serve(images):
    self.send(200,page.encode(),'text/html; charset=utf-8')
   def do_POST(self):
    origin=f'http://127.0.0.1:{self.server.server_port}'
-   if not self.valid() or self.headers.get('Origin')!=origin or self.headers.get('X-VC-Token')!=token or self.path!='/analyze':self.send(403,b'Forbidden','text/plain');return
+   if not self.valid() or self.headers.get('Origin')!=origin or self.headers.get('X-VC-Token')!=token or self.path not in ('/analyze','/project-preflight'):self.send(403,b'Forbidden','text/plain');return
    try:
     self.connection.settimeout(15)
     size=int(self.headers.get('Content-Length','0'));name=self.headers.get('X-VC-Name','')
+    if self.headers.get('Transfer-Encoding') is not None or len(self.headers.get_all('Content-Length') or [])!=1:raise ValueError("ambiguous framing")
+    if self.path=='/project-preflight':
+     if not 1<=size<=project_preflight.MAX_COMPRESSED or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..'):raise ValueError("project intake limit")
+     with tempfile.TemporaryFile() as f:
+      left=size
+      while left:
+       chunk=self.rfile.read(min(left,1024*1024))
+       if not chunk:raise ValueError("truncated input")
+       f.write(chunk);left-=len(chunk)
+      f.seek(0)
+      result=project_preflight.scan(f,size,name)
+     self.send(200,json.dumps(result).encode(),'application/json');return
     if not 1<=size<=MAX or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',name) or name in ('.','..'):raise ValueError()
     b=self.rfile.read(size)
     if len(b)!=size:raise ValueError()
