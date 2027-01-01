@@ -49,7 +49,7 @@ cases=[]
 if G in ('llvm','all'):cases+=[('nanopb-full-core.csrc.zip',packed(True),True,{'clang','clang-static-analyzer','asan','ubsan','llvm-cov','omnibor'})]
 if G in ('dotnet','all'):
  cases+=[('newtonsoft.json.13.0.3.nupkg',fetch('https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg','872fc189e638ab1056555b03aaa38f68bcb54286e221aa646eb1129babf63c77'),False,{'nuget'}),('ConstructorHandling.cs',(ROOT/'fixtures/newtonsoft/ConstructorHandling.cs').read_bytes(),False,{'roslyn'})]
-if G in ('blint','all'):cases+=[('openssl',subprocess.check_output(['docker','run','--rm','--pull=never','--network','none','--entrypoint','cat',images[G],'/usr/bin/openssl']),False,{'blint'})]
+if G in ('blint','all'):cases+=[('openssl',subprocess.check_output(['docker','run','--rm','--pull=never','--network','none','--entrypoint','cat',images['blint'],'/usr/bin/openssl']),False,{'blint'})]
 if G in ('zap','all'):cases+=[('recorded.har',har(),False,{'zap'})]
 if G in ('dtrack-client','all'):
  # Two actual package releases, deliberately distinct PURLs, in a controlled SBOM.
