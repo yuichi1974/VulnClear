@@ -1,0 +1,109 @@
+name: official SCALIBR and Component Detection fixed-build proof
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/native-two-v304.yml']
+permissions:
+  contents: read
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [scalibr, microsoft]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Prepare official engine and bounded public fixture
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          mkdir -p verify/input
+          cd verify
+          case "$ENGINE" in
+          scalibr)
+            cat > Dockerfile <<'EOF'
+          FROM golang:1.26.3-bookworm AS build
+          RUN CGO_ENABLED=0 go install github.com/google/osv-scalibr/binary/scalibr@v0.5.3
+          FROM debian:bookworm-slim
+          COPY --from=build /go/bin/scalibr /usr/local/bin/scalibr
+          ENTRYPOINT ["scalibr"]
+          EOF
+            printf 'requests==2.31.0\n' > input/requirements.txt
+            ;;
+          microsoft)
+            cat > Dockerfile <<'EOF'
+          FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+          RUN git init /src && cd /src && git remote add origin https://github.com/microsoft/component-detection && git fetch --depth 1 origin bdf41de7c39f3bd04bb8d84dbfcdc4907cb17e56 && git checkout --detach FETCH_HEAD && test "$(git rev-parse HEAD)" = bdf41de7c39f3bd04bb8d84dbfcdc4907cb17e56
+          WORKDIR /src
+          RUN dotnet publish src/Microsoft.ComponentDetection/Microsoft.ComponentDetection.csproj -c Release -o /out --self-contained true -r linux-x64
+          FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
+          COPY --from=build /out /opt/detector
+          ENTRYPOINT ["/opt/detector/Microsoft.ComponentDetection"]
+          EOF
+            printf '{"name":"demo","version":"1.0.0","lockfileVersion":3,"packages":{"":{"name":"demo","version":"1.0.0","dependencies":{"lodash":"4.17.20"}},"node_modules/lodash":{"version":"4.17.20"}}}' > input/package-lock.json
+            ;;
+          retire)
+            cat > Dockerfile <<'EOF'
+          FROM node:22-bookworm-slim
+          RUN npm install --global retire@6.1.3 && npm pack jquery@3.4.1 --pack-destination /tmp && mkdir -p /opt/fixtures && tar -xzf /tmp/jquery-3.4.1.tgz -C /opt/fixtures package/dist/jquery.min.js
+          RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/* && curl --fail --location https://raw.githubusercontent.com/RetireJS/retire.js/master/repository/jsrepository.json -o /opt/jsrepository.json && sha256sum /opt/jsrepository.json
+          ENTRYPOINT ["retire"]
+          EOF
+            ;;
+          auditable)
+            cat > Dockerfile <<'EOF'
+          FROM rust:1.88-bookworm AS build
+          RUN cargo install --locked rust-audit-info --version 0.5.4
+          FROM debian:bookworm-slim
+          COPY --from=build /usr/local/cargo/bin/rust-audit-info /usr/local/bin/rust-audit-info
+          ENTRYPOINT ["rust-audit-info"]
+          EOF
+            printf 'int main(void){return 0;}' > /tmp/fixture.c
+            cc -o /tmp/fixture /tmp/fixture.c
+            python3 -c 'import json,zlib;open("/tmp/dep","wb").write(zlib.compress(json.dumps({"packages":[{"name":"fixture","version":"1.0.0","source":"local","root":True},{"name":"serde","version":"1.0.203","source":"crates.io"}]}).encode()))'
+            objcopy --add-section .dep-v0=/tmp/dep /tmp/fixture input/fixture
+            ;;
+          scancode)
+            cat > Dockerfile <<'EOF'
+          FROM python:3.12-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends libmagic1 libxml2 libxslt1.1 zlib1g libgomp1 && rm -rf /var/lib/apt/lists/*
+          RUN pip install --no-cache-dir scancode-toolkit==32.5.0
+          ENTRYPOINT ["scancode"]
+          EOF
+            printf '// SPDX-License-Identifier: MIT\n// Copyright (c) 2026 Example\nint main(void){return 0;}\n' > input/demo.c
+            ;;
+          esac
+          docker build -t vc-native-five:qa .
+          docker image inspect --format '{{.Id}}' vc-native-five:qa
+      - name: Offline original-file engine proof
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          cd verify
+          flags=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 3g --cpus 2 --user 65534:65534 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=700m,mode=1777 -e HOME=/tmp -v "$PWD/input:/input:ro")
+          case "$ENGINE" in
+          scalibr)
+            docker run "${flags[@]}" --entrypoint /bin/sh vc-native-five:qa -c 'scalibr --root /input --extractors python/requirements -o cdx-json=/tmp/result.json >&2 && cat /tmp/result.json' > result.json
+            ;;
+          microsoft)
+            docker run "${flags[@]}" --entrypoint /bin/sh vc-native-five:qa -c '/opt/detector/Microsoft.ComponentDetection scan --SourceDirectory /input --ManifestFile /tmp/result.json >&2 && cat /tmp/result.json' > result.json
+            ;;
+          retire)
+            docker run "${flags[@]}" vc-native-five:qa --path /opt/fixtures/package/dist --jsrepo /opt/jsrepository.json --outputformat json --verbose --exitwith 0 > result.json
+            ;;
+          auditable) docker run "${flags[@]}" vc-native-five:qa /input/fixture > result.json ;;
+          scancode) docker run "${flags[@]}" vc-native-five:qa --license --copyright --json - /input > result.json ;;
+          esac
+          python3 - <<'PY'
+          import json,os,hashlib
+          b=open('result.json','rb').read()
+          assert len(b)<8*1024*1024
+          obj=json.loads(b)
+          x=json.dumps(obj,sort_keys=True)
+          expect={'scalibr':['requests','2.31.0'],'microsoft':['lodash','4.17.20'],'retire':['jquery','3.4.1'],'auditable':['serde','1.0.203'],'scancode':['mit','Example']}[os.environ['ENGINE']]
+          assert all(s.lower() in x.lower() for s in expect),(expect,x[:1000])
+          print('VC_NATIVE5_PASS',os.environ['ENGINE'],hashlib.sha256(b).hexdigest(),len(b),x[:3000])
+          PY
