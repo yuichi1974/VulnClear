@@ -1,11 +1,12 @@
 FROM debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
-RUN apt-get update && apt-get install -y --no-install-recommends clang-19 llvm-19 cmake ninja-build make pkg-config g++ python3 python3-ply bison flex autoconf automake autopoint gettext libtool libtool-bin gawk gettext zlib1g-dev libssl-dev libpcap-dev libglib2.0-dev libgcrypt20-dev libgpg-error-dev libpcre2-dev libxml2-dev liblz4-dev libzstd-dev libopus-dev libspeexdsp-dev libidn2-dev libdbus-1-dev libunistring-dev libarchive-dev ca-certificates binutils && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends clang-19 llvm-19 cmake ninja-build make pkg-config g++ python3 python3-ply bison flex autoconf automake autopoint gettext libtool libtool-bin gawk gettext zlib1g-dev libssl-dev libpcap-dev libc-ares-dev git libglib2.0-dev libgcrypt20-dev libgpg-error-dev libpcre2-dev libxml2-dev liblz4-dev libzstd-dev libopus-dev libspeexdsp-dev libidn2-dev libdbus-1-dev libunistring-dev libarchive-dev ca-certificates binutils && rm -rf /var/lib/apt/lists/*
 ARG PRODUCT
 ARG SOURCE_SHA
+ARG SOURCE_COMMIT
 COPY source.tar.gz /source.tar.gz
 RUN echo "$SOURCE_SHA  /source.tar.gz" | sha256sum -c
 RUN --network=none mkdir /src /build /stage && tar -xzf /source.tar.gz --strip-components=1 -C /src && case "$PRODUCT" in \
  wireshark-5.0.1) CC=clang-19 CXX=clang++-19 cmake -S /src -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_wireshark=OFF -DBUILD_tshark=ON -DENABLE_LUA=OFF -DENABLE_GNUTLS=OFF -DENABLE_KERBEROS=OFF -DENABLE_SMI=OFF -DENABLE_MAXMINDDB=OFF -DBUILD_TESTING=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build /build -j2 --target tshark && cp -a /build/run/. /stage/ ;; \
- vlc-3.0.24) cd /src && ./bootstrap && CC=clang-19 CXX=clang++-19 ./configure --prefix=/usr/local --disable-qt --disable-skins2 --disable-lua --disable-avcodec --disable-swscale --disable-a52 --disable-mad --disable-libmpeg2 --disable-dvdread --disable-dvdnav --disable-bluray --disable-v4l2 --disable-alsa --disable-pulse --disable-xcb --disable-notify --disable-dbus --disable-mtp --disable-upnp --disable-nls && make -j2 && make DESTDIR=/stage install ;; \
+ vlc-3.0.24) cd /src && printf '%s\n' "$SOURCE_COMMIT" > src/revision.txt && ./bootstrap && CC=clang-19 CXX=clang++-19 ./configure --prefix=/usr/local --disable-qt --disable-skins2 --disable-lua --disable-avcodec --disable-swscale --disable-a52 --disable-mad --disable-libmpeg2 --disable-dvdread --disable-dvdnav --disable-bluray --disable-v4l2 --disable-alsa --disable-pulse --disable-xcb --disable-notify --disable-dbus --disable-mtp --disable-upnp --disable-nls && make -j2 && make DESTDIR=/stage install ;; \
  *) exit 2 ;; esac
 USER 65534:65534
