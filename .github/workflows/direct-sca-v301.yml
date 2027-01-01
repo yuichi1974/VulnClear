@@ -27,7 +27,12 @@ jobs:
            data=gzip.compress(p.read_bytes())
            assert len(data)<=runner.MAX
            result=runner.analyze('alpine.docker.tar.gz',data,False,{'sca':ref})
-           assert {r['engine'] for r in result['reports'] if r['status']=='executed'}=={'syft','trivy'},result['reports']
+           if any(r['status']!='executed' for r in result['reports']):
+            flags=runner.container_flags('vc-public-qa-diagnostic',mem='4g')
+            flags[flags.index('/tmp:rw,nosuid,nodev,exec,size=512m,mode=1777')]='/tmp:rw,nosuid,nodev,noexec,size=1536m,mode=1777'
+            q=subprocess.run(runner.DOCKER+flags+['-i',ref,'trivy'],input=data,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=240)
+            print('TRIVY_DIAGNOSTIC',q.returncode,q.stderr.decode(errors='replace')[-5000:])
+            raise RuntimeError([(r['engine'],r['status']) for r in result['reports']])
            sy=next(r['result']['report'] for r in result['reports'] if r['engine']=='syft')
            tr=next(r['result']['report'] for r in result['reports'] if r['engine']=='trivy')
            a={(p['name'],p['version']) for p in sy['artifacts']}
