@@ -1,0 +1,36 @@
+name: Mobile public readback
+on:
+  push:
+    branches: ['qa/direct-sca-v301']
+    paths: ['.github/workflows/mobile-v301.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
+      - run: |
+          python3 - <<'PY'
+          import base64,json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           browser=p.chromium.launch()
+           for lang,url,sample,design,guide in [('ja','https://vulnclear.com/','サンプル100件で試す','設計資料から製品への影響を分析','対応エンジンと利用条件'),('en','https://vulnclear.com/en','Try 100 sample components','Analyze product impact from design documents','Engines & requirements')]:
+            ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+            page=ctx.new_page();page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=sample,exact=True).first.wait_for()
+            page.wait_for_timeout(1000)
+            size=page.evaluate('({window:innerWidth,document:document.documentElement.scrollWidth,height:innerHeight})')
+            a=page.get_by_role('link',name=sample,exact=True).first
+            box=a.bounding_box()
+            print('VC_MOBILE',json.dumps({'lang':lang,'size':size,'sample':box,'engine':page.locator('.vc-engine-number').inner_text(),'industry':page.locator('select').first.bounding_box()}))
+            shot=base64.b64encode(page.screenshot(type='jpeg',quality=55)).decode()
+            for i in range(0,len(shot),4000):print('VC_MOBILE_IMAGE',lang,i//4000,shot[i:i+4000])
+            print('VC_MOBILE_LAYOUT_PASS',lang,size['document']<=391 and box and box['y']<844)
+            page.get_by_role('link',name=design,exact=True).first.click();page.wait_for_url('**/design-analysis**');print('VC_MOBILE_DESIGN',lang,page.url)
+            page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=guide,exact=True).first.click();page.wait_for_url('**/guide**');print('VC_MOBILE_GUIDE',lang,page.url)
+            page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=sample,exact=True).first.click();page.wait_for_url('**/products**');page.wait_for_timeout(3000);print('VC_MOBILE_SAMPLE',lang,page.url,'100' in page.locator('body').inner_text())
+            ctx.close()
+           browser.close()
+          PY
