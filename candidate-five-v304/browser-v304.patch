@@ -1,0 +1,91 @@
+--- a/lib/official-direct-local.mjs
++++ b/lib/official-direct-local.mjs
+@@ -8,9 +8,9 @@
+ 
+ // Next-stage candidate only: additional official native dispatch. Not wired into deployed v292.
+ import {sha256} from './official-native-receipts.mjs';
+-const multiAllowed=new Set(['blint','nuget','roslyn','clang','clang-static-analyzer','omnibor','zap','dependency-track','asan','ubsan','llvm-cov','syft','trivy']);
++const multiAllowed=new Set(['blint','nuget','roslyn','clang','clang-static-analyzer','omnibor','zap','dependency-track','asan','ubsan','llvm-cov','syft','trivy','osv-scalibr','component-detection','retire-js','auditable-info','scancode']);
+ const dynamicSet=new Set(['asan','ubsan','llvm-cov']);
+-export async function connectMulti(token,signal){const r=await request('/status',token,null,signal);if(!Array.isArray(r.engines)||r.engines.length<1||r.engines.length>13||new Set(r.engines).size!==r.engines.length||r.engines.some(e=>!multiAllowed.has(e))||r.engines.some(e=>dynamicSet.has(e))&&r.dynamicAllowed!==true)throw Error('unsupported connector');return {engines:r.engines,dynamicAllowed:r.dynamicAllowed===true};}
++export async function connectMulti(token,signal){const r=await request('/status',token,null,signal);if(!Array.isArray(r.engines)||r.engines.length<1||r.engines.length>18||new Set(r.engines).size!==r.engines.length||r.engines.some(e=>!multiAllowed.has(e))||r.engines.some(e=>dynamicSet.has(e))&&r.dynamicAllowed!==true)throw Error('unsupported connector');return {engines:r.engines,dynamicAllowed:r.dynamicAllowed===true};}
+ /** @param {{signal?: AbortSignal, dynamic?: boolean}} [options] */
+ export async function runDirectMulti(file,token,options={}){
+  const {signal,dynamic=false}=options;
+--- a/lib/official-engine-union.mjs
++++ b/lib/official-engine-union.mjs
+@@ -2,13 +2,13 @@
+ // digest establishes byte binding, not authenticity. No product disposition.
+ export const OFFICIAL_ENGINES = Object.freeze([
+   'blint','nuget','clang','omnibor','dependency-track','clang-static-analyzer',
+-  'roslyn','llvm-cov','asan','ubsan','zap','syft','trivy'
++  'roslyn','llvm-cov','asan','ubsan','zap','syft','trivy','osv-scalibr','component-detection','retire-js','auditable-info','scancode'
+ ]);
+ const ids = new Set(OFFICIAL_ENGINES);
+ const hex = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
+ const bounded = (s,max) => typeof s === 'string' && s.length > 0 && s.length <= max && !/[\x00-\x1f\x7f]/.test(s);
+ const states = new Set(['success','partial','failed','not_applicable']);
+-const recordKinds = new Set(['component-candidate','dependency-edge','artifact','diagnostic','coverage','runtime-observation','passive-alert','provenance','crypto-evidence','binary-reference','vulnerability-candidate']);
++const recordKinds = new Set(['component-candidate','dependency-edge','artifact','diagnostic','coverage','runtime-observation','passive-alert','provenance','crypto-evidence','binary-reference','vulnerability-candidate','license-evidence','copyright-evidence']);
+ const jobKey = x => JSON.stringify([x.engine,x.inputSha256,x.configurationSha256]);
+ const exactKey = x => JSON.stringify([x.kind,x.inputSha256,(['syft','trivy'].includes(x.engine)&&x.kind==='component-candidate')?'archive-sca':x.configurationSha256,x.identity,x.observation]);
+ function verifyBinding(x) {
+--- a/lib/official-native-receipts.mjs
++++ b/lib/official-native-receipts.mjs
+@@ -16,7 +16,44 @@
+     !hex(context?.configurationSha256)||!hex(context?.runtimeDigest))throw Error('Unbound native result');
+  const report=JSON.parse(raw), input=context.inputSha256, records=[];
+  let version,scope;
+- if(['syft','trivy'].includes(engine)){
++ const fileVersions={'osv-scalibr':'0.5.3','component-detection':'bdf41de7c39f3bd04bb8d84dbfcdc4907cb17e56','retire-js':'6.1.3','auditable-info':'0.5.4','scancode':'32.5.0'};
++ if(Object.hasOwn(fileVersions,engine)){
++   if(report.schema!=='vulnclear-native-file/1'||report.engine!==engine||report.version!==fileVersions[engine]||report.inputSha256!==input||report.configuration!=='offline-file-v1')throw Error('Native file binding');
++   version=report.version;scope='Offline original-file evidence; candidate only, not shipment, license obligation or CVE impact';
++   const x=report.report,seen=new Set();
++   function component(name,ver,ecosystem,location,method){
++     const n=text(name),v=text(ver),eco=text(ecosystem??''),id=json([n,v,eco]);
++     if(!n||!v)throw Error('Missing file identity');
++     if(!seen.has(id)){records.push(row('component-candidate',id,'Official file scanner candidate; not confirmed shipped'));seen.add(id)}
++     records.push(row('provenance',id,json({location:text(location??'',4096),method:text(method??'')})));
++   }
++   if(engine==='osv-scalibr'){
++     if(x?.bomFormat!=='CycloneDX')throw Error('SCALIBR format');
++     for(const c of arr(x.components??[]))for(const l of (c.evidence?.occurrences?.length?arr(c.evidence.occurrences,256):[{}]))component(c.name,c.version,'pypi',l.location,'python/requirements');
++   }else if(engine==='component-detection'){
++     for(const r of arr(x.componentsFound)){
++       const c=r.component;
++       for(const l of (r.locationsFoundAt?.length?arr(r.locationsFoundAt,256):['']))component(c.name,c.version,c.packageUrl?.Type??c.type,l,r.detectorId);
++     }
++   }else if(engine==='retire-js'){
++     if(x?.version!==version||arr(x.errors??[]).length)throw Error('Retire report incomplete');
++     for(const f of arr(x.data))for(const r of arr(f.results)){
++       component(r.component,r.version,'npm',f.file,r.detection);
++       for(const v of arr(r.vulnerabilities??[]))for(const cve of arr(v.identifiers?.CVE??[]))records.push(row('vulnerability-candidate',json([text(cve,128),text(r.component),text(r.version)]),json({severity:text(v.severity??''),source:'Retire.js rule candidate'})));
++     }
++   }else if(engine==='auditable-info'){
++     const packages=arr(x.packages);if(!packages.length)throw Error('Rust audit metadata missing');
++     for(const c of packages)if(!c.root)component(c.name,c.version,c.source,'embedded .dep-v0','audit metadata');
++   }else{
++     if(x?.headers?.[0]?.tool_version!==version||arr(x.headers[0].errors??[]).length)throw Error('ScanCode report');
++     for(const f of arr(x.files))if(f.type==='file'){
++       if(arr(f.scan_errors??[]).length)throw Error('ScanCode partial');
++       for(const d of arr(f.license_detections??[]))for(const m of arr(d.matches??[]))records.push(row('license-evidence',json([text(f.path),text(m.license_expression_spdx??m.license_expression),integer(m.start_line,1),integer(m.end_line,1)]),'Detected text; verify legal interpretation'));
++       for(const c of arr(f.copyrights??[]))records.push(row('copyright-evidence',json([text(f.path),integer(c.start_line,1),integer(c.end_line,1)]),text(c.copyright,4096)));
++     }
++   }
++   if(records.length>16000)throw Error('Native file report limit');
++ }else if(['syft','trivy'].includes(engine)){
+    if(report.schema!=='vulnclear-native-sca/1'||report.engine!==engine||report.inputSha256!==input||
+       report.configuration!=='offline-docker-archive-v1'||report.version!==(engine==='syft'?'1.38.2':'0.68.2'))throw Error('SCA input mismatch');
+    version=report.version;scope='Official offline Docker archive package inventory; reported vulnerabilities are candidates, not product impact';
+--- a/app/products/official-direct-local.tsx
++++ b/app/products/official-direct-local.tsx
+@@ -8,7 +8,7 @@
+  useEffect(()=>{const reveal=()=>{if(location.hash!=='#official-engine-direct')return;const el=document.getElementById('official-engine-direct');if(!el)return;for(let e:HTMLElement|null=el;e;e=e.parentElement)if(e instanceof HTMLDetailsElement)e.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))};reveal();window.addEventListener('hashchange',reveal);return()=>window.removeEventListener('hashchange',reveal)},[])
+  const [available,setAvailable]=useState<string[]>([]),[dynamicAllowed,setDynamicAllowed]=useState(false),[dynamic,setDynamic]=useState(false); const inFlight=useRef(false);const [visible,setVisible]=useState(100)
+  async function pair(){if(inFlight.current)return;inFlight.current=true;setBusy(true);setResult(null);setConnected(false);setStatus('');try{const c=await connectMulti(token,AbortSignal.timeout(15000));setAvailable(c.engines);setDynamicAllowed(c.dynamicAllowed);setDynamic(false);setConnected(true)}catch{setStatus('unavailable')}finally{inFlight.current=false;setBusy(false)}}
+- async function run(f:File|undefined){if(!f||!connected||inFlight.current)return;inFlight.current=true;setBusy(true);setStatus('');setResult(null);setVisible(100);const allowThisInput=dynamic;setDynamic(false);try{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());const elf=h[0]===127&&h[1]===69&&h[2]===76&&h[3]===70;setResult(elf?await runDirectBlint(f,token,AbortSignal.timeout(460000)):await runDirectMulti(f,token,{dynamic:allowThisInput,signal:AbortSignal.timeout(720000)}))}catch{setStatus('failed')}finally{setBusy(false);inFlight.current=false}}
++ async function run(f:File|undefined){if(!f||!connected||inFlight.current)return;inFlight.current=true;setBusy(true);setStatus('');setResult(null);setVisible(100);const allowThisInput=dynamic;setDynamic(false);try{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());const elf=h[0]===127&&h[1]===69&&h[2]===76&&h[3]===70;setResult(elf&&(!available.includes("auditable-info")||f.size>8*1024*1024)?await runDirectBlint(f,token,AbortSignal.timeout(460000)):await runDirectMulti(f,token,{dynamic:allowThisInput,signal:AbortSignal.timeout(720000)}))}catch{setStatus('failed')}finally{setBusy(false);inFlight.current=false}}
+  return <details id="official-engine-direct" className="vc-file-formats" open><summary>{t('公式エンジンで直接解析','Direct official-engine analysis')}</summary>
+  <p>{t('利用者自身のLinux Docker環境にローカル接続を準備してください。クラウド実行・所有者負担の有料実行は無効です。入力は同じ端末の127.0.0.1にだけ送信されます。iPhone・iPad単体では実行できません。','Requires your own Linux Docker host and a local connector. Cloud and owner-funded paid execution are disabled. Inputs are sent only to 127.0.0.1 on this device. iPhone/iPad alone cannot run it.')}</p>
+  <p><a href="https://github.com/yuichi1974/VulnClear/blob/ac72b7810f834db370105da84808736f1daf249a/DIRECT-MULTI.md" target="_blank" rel="noopener noreferrer">{t("初回の準備手順","One-time setup instructions")}</a></p>
