@@ -1,0 +1,108 @@
+name: VulnClear v309 scoped production browser review
+on:
+  push:
+    branches: [qa/v305-five-browser]
+    paths: ['.github/workflows/v309-scoped-review.yml']
+permissions:
+  contents: read
+jobs:
+  scoped:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+        width: [390, 1280]
+    steps:
+      - run: pip install playwright
+      - name: Real Chrome public-page and mocked AI tests
+        env:
+          LANG_TEST: ${{ matrix.lang }}
+          WIDTH_TEST: ${{ matrix.width }}
+        run: |
+          python - <<'PY'
+          import os,json,time
+          from playwright.sync_api import sync_playwright
+          lang=os.environ['LANG_TEST']; width=int(os.environ['WIDTH_TEST']); en=lang=='en'
+          tr=lambda ja,eng:eng if en else ja
+          base='https://vulnclear.com'
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True)
+            ctx=browser.new_context(viewport={'width':width,'height':900},accept_downloads=True,locale=tr('ja-JP','en-US'))
+            page=ctx.new_page()
+            page.goto(base+('/en' if en else '/'),wait_until='domcontentloaded',timeout=45000)
+            page.get_by_text(tr('公式解析エンジン18系統に対応','18 official analysis engines supported'),exact=True).wait_for(timeout=25000)
+            assert 'v309' in page.locator('body').inner_text().lower(), 'wrong public version'
+            page.goto(base+'/design-analysis?lang='+lang,wait_until='domcontentloaded')
+            sample=page.locator('#design-sample')
+            sample.click(timeout=45000)
+            result=page.locator('#design-result')
+            result.locator('h3').wait_for(timeout=90000)
+            text=result.inner_text()
+            assert tr('まず4件を調査してください','Investigate these 4 findings first') in text,text[:1200]
+            assert tr('範囲外の参考情報: 6','Out-of-range references: 6') in text,text[:1200]
+            target=page.locator('#design-candidates').inner_text()
+            assert tr('1 照合対象','1 matching targets') in target,target
+            outside=result.locator(':scope > details').filter(has_text=tr('範囲外の参考情報 · 6','Out-of-range references · 6'))
+            assert not outside.get_attribute('open')
+            with page.expect_download() as dl:
+              result.get_by_role('button',name='JSON',exact=True).click()
+            packet=json.load(open(dl.value.path()))
+            s=packet['designSummary']; assert len(s['affected'])==4 and len(s['outside'])==6 and s['detailCount']==10, s
+            assert len(packet['rows'])==10
+            assert result.evaluate('(el)=>el.getBoundingClientRect().right <= innerWidth+2'), 'result outside viewport'
+            page.screenshot(path=f'design-{lang}-{width}.png',full_page=True)
+            page.goto(base+'/products?lang='+lang+'#official-engine-direct',wait_until='domcontentloaded')
+            page.get_by_role('button',name=tr('架空の解析記録で判断品質を試す','Try decision review with fictional analysis records')).click(timeout=45000)
+            panel=page.get_by_role('region',name=tr('解析結果の判断品質チェック','Analysis decision quality review'))
+            assert tr('まず3件の指摘を調査してください','Investigate 3 reported findings first') in panel.inner_text()
+            assert tr('根拠を保持した記録: 4','Records with evidence: 4') in panel.inner_text()
+            panel.get_by_role('combobox',name=tr('判断案の確認','Check proposed decision')).select_option('not_affected')
+            panel.get_by_role('combobox',name=tr('判断の根拠','Basis')).select_option('recommended_setting')
+            assert panel.get_by_role('alert').count()>=1
+            panel.get_by_role('button',name=tr('AIで詳しく分析（任意）','Analyze in more detail with AI (optional)')).click()
+            seen=[]
+            server_posts=[]
+            page.on('request',lambda req: server_posts.append(req.url) if req.method=='POST' and req.url.startswith(base) else None)
+            def mock(route):
+              req=route.request
+              if req.method=='OPTIONS':
+                route.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST,OPTIONS'})
+                return
+              seen.append((req.headers.get('authorization'),req.post_data_json,req.headers.get('cookie')))
+              route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'choices':[{'message':{'content':json.dumps({'items':[{'record':'R1','note':'mock static review'},{'record':'R2','note':'mock dynamic review'},{'record':'R999','note':'unsupported ID'}]})}}]}))
+            page.route('https://mock.example/**',mock)
+            panel.get_by_role('textbox',name=tr('接続先URL','Endpoint URL')).fill('https://mock.example/v1/chat/completions')
+            panel.get_by_role('textbox',name=tr('モデル','Model')).fill('fictional-model')
+            send=panel.get_by_role('button',name=tr('本人のAIへ送信','Send to my AI'))
+            confirm=panel.get_by_role('checkbox',name=tr('送信内容、送信先、モデル、本人の費用負担を確認しました。','I reviewed the payload, destination, model and my own charges.'))
+            assert not send.is_enabled()
+            for key in ['mock-owner','mock-A','mock-B']:
+              panel.locator('input[type=password]').fill(key)
+              confirm.check();send.click()
+              panel.get_by_role('heading',name=tr('AIの参考見解（検出件数・承認には加算しない）','AI advisory (not counted as detection or approval)')).wait_for(timeout=20000)
+              assert panel.locator('input[type=password]').input_value()==''
+              panel.get_by_text(tr('参照IDなし・不明：1','Missing/unknown reference: 1'),exact=False).wait_for(timeout=20000)
+            assert [s[0] for s in seen]==['Bearer mock-owner','Bearer mock-A','Bearer mock-B']; assert all(s[2] is None for s in seen)
+            assert all('mock-owner' not in json.dumps(s[1]) and 'mock-A' not in json.dumps(s[1]) and 'mock-B' not in json.dumps(s[1]) for s in seen)
+            confirm.check();send.click()
+            panel.get_by_text(tr('本人のAPIキーがありません。ルールベースで続行してください。','Your own API key is required. Continue with rule-based review.'),exact=True).wait_for()
+            assert len(seen)==3
+            assert not server_posts,server_posts
+            page.reload(wait_until='domcontentloaded')
+            page.get_by_role('button',name=tr('架空の解析記録で判断品質を試す','Try decision review with fictional analysis records')).click(timeout=45000)
+            panel.get_by_role('button',name=tr('AIで詳しく分析（任意）','Analyze in more detail with AI (optional)')).click()
+            assert panel.locator('input[type=password]').input_value()==''
+            assert not send.is_enabled()
+            assert panel.evaluate('(el)=>el.getBoundingClientRect().right <= innerWidth+2')
+            page.screenshot(path=f'review-{lang}-{width}.png',full_page=True)
+            print('VC309_PASS',lang,width,'actual design 4 affected / 6 reference / 1 component; fictional review 5→4, three separate mock keys, missing key stopped, no actual provider')
+            ctx.close(); browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v309-review-${{ matrix.lang }}-${{ matrix.width }}
+          path: '*.png'
+          retention-days: 3
