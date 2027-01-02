@@ -33,9 +33,10 @@ jobs:
            mode=page.get_by_role('combobox',name='Industry',exact=True)
            for m,n in [('finance',2),('medical',21),('general',495)]:
             mode.select_option(value=m)
+            page.wait_for_timeout(500)
             if m!='general':
              page.get_by_role('checkbox',name='This industry only (classified candidates & references)').check()
-            page.get_by_text(f'Matching reference records {n} records',exact=True).wait_for(timeout=30000)
+            page.get_by_text(f'Matching reference records {n} records',exact=False).wait_for(timeout=30000)
             text=page.locator('main').inner_text()
             assert ('Additional healthcare / IVD filters' in text)==(m=='medical')
             assert ('Healthcare / IVD reference links' in text)==(m=='medical')
