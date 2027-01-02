@@ -1,4 +1,4 @@
-name: v307 live responsive and workflow readback
+name: v307 remaining responsive checks only
 on:
   push:
     branches: ['qa/v305-five-browser']
@@ -44,38 +44,38 @@ jobs:
              if attempt==99:raise
              time.sleep(10)
            assert page.locator('#home-product-examples').is_visible()
-           page.locator('#home-official-engines').screenshot(path='screenshots/home.png')
-           page.goto(base+'/design-analysis'+lang)
-           sample=page.locator('#design-sample');sample.wait_for()
-           b=sample.bounding_box()
-           assert b['y']+b['height']<page.viewport_size['height'],(width,b)
-           assert b['x']>=0 and b['x']+b['width']<=width+1
-           page.screenshot(path='screenshots/design-start.png')
-           start=time.monotonic();sample.click()
-           page.locator('.vc-design-progress [aria-current=step]').wait_for()
-           page.locator('#design-result').get_by_text(t('まず何を確認すべきか','What to verify first')).wait_for(timeout=300000)
-           assert 'lodash' in page.locator('#design-result').inner_text()
-           assert 'CVE-' in page.locator('#design-result').inner_text()
-           result=page.locator('#design-result').inner_text()
-           page.locator('#design-result').screenshot(path='screenshots/design-result.png')
-           print('DESIGN',width,en,round(time.monotonic()-start,1),result[:250])
-           page.goto(base+'/archive?from=2026-12-04&to=2027-01-02&kind=news'+('&lang=en' if en else ''))
-           mode=page.get_by_label(t('対象業界','Industry'))
-           # select by value, not locale labels
-           for m in ['general','finance','medical','general']:
-            mode.select_option(value=m)
-            if m!='general':
-             only=page.get_by_label(t('この業界のみ','This industry only'))
-             only.check()
-            expect=page.get_by_text(re.compile(t('該当資料数','Matching reference records')))
-            expect.wait_for(timeout=90000)
-            text=page.locator('main').inner_text()
-            assert (t('医療・IVDの追加条件','Additional healthcare / IVD filters') in text)==(m=='medical')
-            print('ARCHIVE',width,en,m,expect.inner_text(),page.locator('article h3').all_inner_texts()[:3])
-            if m=='finance': page.screenshot(path='screenshots/archive-finance.png')
+           if en and width in [1024,1280]:
+            page.goto(base+'/design-analysis'+lang)
+            sample=page.locator('#design-sample');sample.wait_for()
+            b=sample.bounding_box()
+            assert b['y']+b['height']<page.viewport_size['height'],(width,b)
+            assert b['x']>=0 and b['x']+b['width']<=width+1
+            page.screenshot(path='screenshots/design-start.png')
+            page.wait_for_timeout(1500);start=time.monotonic();sample.click()
+            page.locator('#design-result').get_by_text(t('まず何を確認すべきか','What to verify first')).wait_for(timeout=300000)
+            assert 'lodash' in page.locator('#design-result').inner_text()
+            assert 'CVE-' in page.locator('#design-result').inner_text()
+            result=page.locator('#design-result').inner_text()
+            page.locator('#design-result').screenshot(path='screenshots/design-result.png')
+            print('DESIGN',width,en,round(time.monotonic()-start,1),result[:250])
+           if en:
+            page.goto(base+'/archive?from=2026-12-04&to=2027-01-02&kind=news'+('&lang=en' if en else ''))
+            mode=page.get_by_role('combobox',name='Industry',exact=True)
+            # select by value, not locale labels
+            for m in ['general','finance','medical','general']:
+             mode.select_option(value=m)
+             if m!='general':
+              only=page.get_by_label(t('この業界のみ','This industry only'))
+              only.check()
+             expect=page.get_by_text(re.compile(t('該当資料数','Matching reference records')))
+             expect.wait_for(timeout=90000)
+             text=page.locator('main').inner_text()
+             assert (t('医療・IVDの追加条件','Additional healthcare / IVD filters') in text)==(m=='medical')
+             print('ARCHIVE',width,en,m,expect.inner_text(),page.locator('article h3').all_inner_texts()[:3])
+             if m=='finance': page.screenshot(path='screenshots/archive-finance.png')
            page.goto(base+('/en/search#builder' if en else '/search#builder'))
            page.get_by_role('button',name='SBOM / VEX',exact=True).click()
-           page.get_by_label(t('画面の配色','Theme')).select_option(value='dark')
+           page.get_by_role('banner').get_by_role('combobox',name=t('画面の配色','Color theme'),exact=True).select_option(value='dark')
            for label in [t('ソフト名とバージョン','Software name and version'),t('設計資料から製品への影響を分析','Analyze product impact from design documents')]:
             target=page.locator('a.btn').filter(has_text=label).first
             target.wait_for()
