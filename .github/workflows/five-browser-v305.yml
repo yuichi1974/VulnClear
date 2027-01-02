@@ -1,4 +1,4 @@
-name: v305 five-engine browser transport proof
+name: v307 five-engine LIVE production readback
 on:
   push:
     branches: ['qa/v305-five-browser']
@@ -8,7 +8,7 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -107,24 +107,38 @@ jobs:
             context=browser.new_context();page=context.new_page()
             try:context.grant_permissions(['local-network-access'],origin='https://vulnclear.com')
             except Exception:pass
-            def route(r):
-             path=r.request.url.split('https://vulnclear.com/',1)[1]
-             if path=='five-qa':r.fulfill(status=200,content_type='text/html',body=html)
-             elif path in {'official-direct-local.mjs','official-engine-import.mjs','official-engine-union.mjs','official-native-receipts.mjs','stream-sha256.mjs'}:r.fulfill(status=200,content_type='text/javascript',body=(pathlib.Path('browser/lib')/path).read_text())
-             else:r.abort()
-            page.route('https://vulnclear.com/**',route);page.goto('https://vulnclear.com/five-qa')
-            page.locator('#code').fill('A'*43);page.locator('#connect').click();page.wait_for_function("document.querySelector('#out').textContent.startsWith('not executed:')",timeout=30000);assert page.locator('#file').is_disabled()
-            page.locator('#code').fill(token);page.locator('#connect').click();page.wait_for_function("!document.querySelector('#file').disabled",timeout=30000)
-            status=json.loads(page.locator('#out').inner_text());assert engine in status['engines'] and not status['dynamicAllowed']
-            previous=page.locator('#out').inner_text()
-            page.locator('#file').set_input_files({'name':name,'mimeType':'application/octet-stream','buffer':data})
-            page.wait_for_function("(previous)=>{const t=document.querySelector('#out').textContent;return t!=='running'&&t!==previous}",arg=previous,timeout=730000)
-            out=json.loads(page.locator('#out').inner_text());assert out['digest']==hashlib.sha256(data).hexdigest()
-            assert any(r['engine']==engine and r['status']=='executed' for r in out['reports'])
+            import time
+            pathlib.Path("screenshots").mkdir(exist_ok=True)
+            section=page.locator('#official-engine-direct')
+            for attempt in range(120):
+             page.goto('https://vulnclear.com/products#official-engine-direct',wait_until='domcontentloaded',timeout=60000)
+             try:
+              section.get_by_text('追加5系統のローカル接続設定').wait_for(timeout=6000)
+              break
+             except Exception:
+              if attempt==119:raise
+              time.sleep(10)
+            section.locator('input[type=password]').fill(token)
+            section.get_by_role('button',name='接続',exact=True).click()
+            section.get_by_text('ローカル接続済み',exact=True).wait_for(timeout=30000)
+            assert engine in section.get_by_text('接続済みエンジン：',exact=False).inner_text() if section.get_by_text('接続済みエンジン：',exact=False).count() else engine in section.inner_text()
+            section.locator('input[type=file]').set_input_files({'name':name,'mimeType':'application/octet-stream','buffer':data})
+            result=section.get_by_role('region',name='公式エンジン解析結果')
+            result.wait_for(timeout=730000)
+            digest=hashlib.sha256(data).hexdigest()
+            assert ('SHA-256: '+digest) in result.inner_text()
+            assert result.get_by_text(engine+': 実行結果あり',exact=False).count()>=1
             expected={'osv-scalibr':'requests','component-detection':'lodash','retire-js':'jquery','auditable-info':'serde','scancode':'MIT'}[engine]
-            assert any(expected in json.dumps(r) and any(p['engine']==engine for p in r['provenance']) for r in out['output']['officialEvidence'])
-            assert out['output']['productDisposition']=='unchanged'
-            print('VC305_BROWSER_TRANSPORT_PASS',json.dumps({'engine':engine,'expected':expected,'sha256':out['digest'],'observations':len(out['output']['officialEvidence']),'actualBrowser':True,'productionUI':False}))
+            assert any(expected in x and engine in x for x in result.locator('li').all_inner_texts())
+            result.screenshot(path='screenshots/'+engine+'.png')
+            print('VC307_LIVE_BROWSER_PASS',json.dumps({'engine':engine,'expected':expected,'sha256':digest,'actualBrowser':True,'productionUI':True,'url':page.url}))
             browser.close()
           finally:child.terminate();child.wait(timeout=10)
           PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-engine-${{ matrix.engine }}
+          path: screenshots/
+          if-no-files-found: ignore
