@@ -1,0 +1,88 @@
+name: VulnClear v311 scoped IT operation readback
+on:
+  push:
+    branches: [qa/v305-five-browser]
+    paths: ['.github/workflows/v311-it-readback.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+        width: [390, 768, 820, 834, 1024, 1280]
+    timeout-minutes: 5
+    steps:
+      - run: pip install playwright
+      - name: Public operation, no live monitoring connections
+        env:
+          UI_LANG: ${{ matrix.lang }}
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python - <<'PY'
+          import os,re,json
+          from playwright.sync_api import sync_playwright,expect
+          en=os.environ['UI_LANG']=='en';width=int(os.environ['WIDTH']);t=lambda ja,enlit:enlit if en else ja
+          with sync_playwright() as p:
+            b=p.chromium.launch(channel='chrome',headless=True)
+            page=b.new_page(viewport={'width':width,'height':850},accept_downloads=True)
+            base='https://vulnclear.com'
+            page.goto(base+('/en' if en else '/'),wait_until='domcontentloaded')
+            expect(page.get_by_text('VulnClear v311',exact=False).first).to_be_visible(timeout=30000)
+            page.goto(base+'/it-assets'+('?lang=en' if en else ''),wait_until='domcontentloaded')
+            btn=page.get_by_role('button',name=t('架空のIT資産100台で試す','Try 100 fictional IT assets'))
+            expect(btn).to_be_enabled(timeout=30000)
+            btn.click()
+            expect(page.get_by_role('heading',name=t('架空デモ · まず30台を確認','Fictional demo · Review first 30 assets'))).to_be_visible(timeout=10000)
+            assert page.get_by_role('region',name=t('業界モード','Industry mode')).count()==1
+            page.get_by_role('button',name=t('残りの資産を見る','View remaining assets')).click()
+            expect(page.get_by_text(t('30台を表示','30 assets shown'),exact=True)).to_be_visible()
+            page.get_by_role('button',name=re.compile('DEMO-091 ·')).click()
+            evidence=page.get_by_role('textbox',name=t('確認根拠（必須）','Evidence (required)'))
+            evidence.fill('Fictional configuration record')
+            page.get_by_role('button',name=t('未修正と確認','Confirm unpatched')).click()
+            assert t('未修正: 21','Unpatched: 21') in page.locator('main').inner_text()
+            notice=page.get_by_role('button',name=t('架空のDefender通知を取り込む','Import fictional Defender notice'))
+            notice.click();notice.click()
+            assert t('通知: 1 · 案件: 1','Notices: 1 · Cases: 1') in page.locator('main').inner_text()
+            page.get_by_role('button',name=re.compile('DEMO-071 ·')).click()
+            for phase in [t('調査','Investigation'),t('暫定対応','Mitigation'),t('修正版提供','Fix available'),t('適用確認','Application verified')]:
+              evidence.fill('Fictional proof '+phase);page.get_by_role('button',name=phase,exact=True).click()
+            expect(page.get_by_role('heading',name=t('架空デモ · まず29台を確認','Fictional demo · Review first 29 assets'))).to_be_visible()
+            assert t('復旧確認待ち: 1','Recovery pending: 1') in page.locator('main').inner_text()
+            page.locator('main h2').first.scroll_into_view_if_needed();page.screenshot(path='it-result.png')
+            with page.expect_download() as d: page.get_by_role('button',name=t('報告書を保存','Download report')).click()
+            d.value.save_as('fictional-it.json')
+            data=json.load(open('fictional-it.json'))
+            assert data['summary']['remaining']==29 and data['summary']['total']==100 and len(data['cases'])==1
+            page.reload(wait_until='domcontentloaded')
+            expect(btn).to_be_enabled(timeout=30000)
+            page.get_by_label(t('保存した作業を復元（現在の作業を置換）','Restore saved workspace (replace current work)')).set_input_files('fictional-it.json')
+            expect(page.get_by_role('heading',name=t('架空デモ · まず29台を確認','Fictional demo · Review first 29 assets'))).to_be_visible(timeout=10000)
+            page.get_by_role('button',name=t('自分の資料で始める（現在の作業を消去）','Start with own data (clear current work)')).click()
+            page.get_by_role('textbox',name='CSV',exact=True).fill('id,name\nmachine-1,Fictional endpoint\nhost-1,Fictional host')
+            page.get_by_role('button',name=t('取込差分を確認','Review import changes')).click()
+            page.get_by_role('button',name=t('確認して取り込む','Confirm import')).click()
+            fixtures=[('Microsoft Defender for Endpoint',{'value':[{'id':'def-1','machineId':'machine-1','alertCreationTime':'2027-01-02T00:00:00Z','title':'Fictional alert'}]}),('Microsoft Sentinel',{'value':[{'id':'sent-1','properties':{'createdTimeUtc':'2027-01-02T00:00:00Z','title':'Fictional incident'}}]}),('Splunk',{'results':[{'event_id':'spl-1','host':'host-1','_time':'2027-01-02T00:00:00Z','search_name':'Fictional result'}]})]
+            for source,payload in fixtures:
+              page.get_by_role('combobox',name=t('通知元','Source')).select_option(label=source)
+              page.get_by_role('textbox',name=t('通知JSON・CSV','Notice JSON or CSV')).fill(json.dumps(payload))
+              page.get_by_role('button',name=t('通知を取り込む','Import notices')).click()
+            page.get_by_role('button',name=t('通知を取り込む','Import notices')).click()
+            assert t('通知: 3 · 案件: 2','Notices: 3 · Cases: 2') in page.locator('main').inner_text()
+            assert t('資産未特定','Unbound asset') in page.locator('main').inner_text()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+            page.screenshot(path='notice-import.png')
+            print('PASS first click, 100-asset workflow, backup, provider mock imports, no duplicate, unbound preserved; width',width,'lang',os.environ['UI_LANG'])
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v311-it-${{ matrix.lang }}-${{ matrix.width }}
+          path: |
+            it-result.png
+            notice-import.png
+          retention-days: 3
