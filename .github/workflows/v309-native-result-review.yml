@@ -1,0 +1,74 @@
+name: VulnClear v309 actual official static and runtime result review
+on:
+  push:
+    branches: [qa/v305-five-browser]
+    paths: ['.github/workflows/v309-native-result-review.yml']
+permissions:
+  contents: read
+jobs:
+  llvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ac72b7810f834db370105da84808736f1daf249a
+          persist-credentials: false
+      - name: Prepare only previously qualified official LLVM image
+        run: |
+          curl --fail --location https://raw.githubusercontent.com/omnibor/bomsh/5823f7db7e5bd958e4ff868ae6ea79a7d871bb07/scripts/bomsh_create_bom.py -o native/bomsh_create_bom.py
+          echo '904e64b48307cd7ef330a4bbd622623871653c85e97767174bdc655b9fc2b91d  native/bomsh_create_bom.py' | sha256sum -c -
+          docker build -f native/Dockerfile.llvm -t vc309-llvm native
+          docker image inspect --format '{{.Id}}' vc309-llvm > image-id
+          printf 'int main(void) { int unused = 1; return 0; }\n' > trusted-sample.c
+          pip install playwright
+      - name: Actual direct official result and AI review with mock provider
+        run: |
+          python - <<'PY'
+          import sys,threading,time,secrets,json,hashlib,pathlib
+          from playwright.sync_api import sync_playwright
+          sys.path.insert(0,'candidate-multi')
+          import direct_bridge
+          token=secrets.token_urlsafe(32)
+          image=pathlib.Path('image-id').read_text().strip()
+          threading.Thread(target=lambda:direct_bridge.serve(image,token=token,images={'llvm':image},allow_dynamic=True),daemon=True).start()
+          time.sleep(1)
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True)
+            ctx=browser.new_context(viewport={'width':1280,'height':900})
+            ctx.grant_permissions(['local-network-access'],origin='https://vulnclear.com')
+            page=ctx.new_page()
+            page.goto('https://vulnclear.com/products?lang=en#official-engine-direct',wait_until='domcontentloaded',timeout=45000)
+            direct=page.locator('#official-engine-direct')
+            direct.get_by_role('textbox',name='Pairing code').fill(token)
+            direct.get_by_role('button',name='Connect',exact=True).click()
+            direct.get_by_text('Local connector connected',exact=True).wait_for(timeout=25000)
+            opt=direct.get_by_role('checkbox',name='Explicitly allow dynamic execution of trusted C code only (not unknown input)')
+            assert not opt.is_checked()
+            opt.check()
+            direct.locator('input[type=file]').set_input_files('trusted-sample.c')
+            result=direct.get_by_role('region',name='Official engine results')
+            result.wait_for(timeout=300000)
+            text=result.inner_text()
+            assert 'Local execution result; original hash matched' in text
+            for engine in ['clang-static-analyzer','asan','ubsan','llvm-cov']:
+              assert engine+': Result received' in text,(engine,text[:3000])
+            assert hashlib.sha256(pathlib.Path('trusted-sample.c').read_bytes()).hexdigest() in text
+            assert not opt.is_checked()
+            panel=result.get_by_role('region',name='Analysis decision quality review')
+            panel.get_by_text('Original records and static/runtime evidence',exact=True).click()
+            evidence=panel.inner_text()
+            assert 'clang-static-analyzer' in evidence and 'llvm-cov' in evidence
+            panel.get_by_role('button',name='Analyze in more detail with AI (optional)').click()
+            prompt=panel.get_by_role('textbox',name='Exact prompt').input_value()
+            assert 'clang-static-analyzer' in prompt and 'llvm-cov' in prompt
+            print('VC309_NATIVE_PASS actual static and runtime official execution, hash bound, default-off reset, actual result review and AI prompt available; no provider called')
+            page.screenshot(path='v309-real-llvm-review.png',full_page=True)
+            ctx.close();browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v309-native-review
+          path: v309-real-llvm-review.png
+          retention-days: 3
