@@ -1,0 +1,69 @@
+name: v307 English remaining display checks
+on:
+  push:
+    branches: ['qa/v305-five-browser']
+    paths: ['.github/workflows/v307-en-scoped-final.yml']
+permissions:
+  contents: read
+jobs:
+  en:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 768, 820, 834, 1024, 1280]
+    env:
+      WIDTH: ${{ matrix.width }}
+    steps:
+      - name: English production UI only
+        run: |
+          python3 -m pip install playwright==1.58.0
+          python3 -m playwright install chromium
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,pathlib
+          width=int(os.environ['WIDTH'])
+          pathlib.Path('screenshots').mkdir(exist_ok=True)
+          with sync_playwright() as pw:
+           browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':width,'height':844 if width==390 else 1180 if width<1100 else 900})
+           page.goto('https://vulnclear.com/archive?from=2026-12-04&to=2027-01-02&kind=news&lang=en')
+           page.get_by_text('Matching reference records 495 records',exact=True).wait_for(timeout=30000)
+           mode=page.get_by_role('combobox',name='Industry',exact=True)
+           for m,n in [('finance',2),('medical',21),('general',495)]:
+            mode.select_option(value=m)
+            if m!='general':
+             page.get_by_role('checkbox',name='This industry only (classified candidates & references)').check()
+            page.get_by_text(f'Matching reference records {n} records',exact=True).wait_for(timeout=30000)
+            text=page.locator('main').inner_text()
+            assert ('Additional healthcare / IVD filters' in text)==(m=='medical')
+            assert ('Healthcare / IVD reference links' in text)==(m=='medical')
+            titles=page.locator('article h3').all_inner_texts()
+            if m=='finance': assert any('ゆうちょ銀行' in t for t in titles)
+            if m=='medical': assert any('Baylor Scott' in t for t in titles)
+            print('ARCHIVE',width,m,n,titles[:2],flush=True)
+            if m=='finance':page.screenshot(path='screenshots/archive-finance.png')
+           page.get_by_role('combobox',name='Color theme',exact=True).select_option(value='dark')
+           def ratio(target):
+            return target.evaluate("""el=>{const rgb=s=>s.match(/[0-9.]+/g).slice(0,3).map(Number);const l=a=>a.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);const a=l(rgb(getComputedStyle(el).color)),b=l(rgb(getComputedStyle(el).backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}""")
+           for label in ['← Home','User guide','Coverage']:
+            a=page.get_by_role('link',name=label,exact=True).first
+            r=ratio(a);assert r>=4.5,r
+            print('ARCHIVE CONTRAST',width,label,r,flush=True)
+           page.goto('https://vulnclear.com/en/search#builder')
+           page.get_by_role('button',name='SBOM / VEX',exact=True).click()
+           page.get_by_role('banner').get_by_role('combobox',name='Color theme',exact=True).select_option(value='dark')
+           for label in ['Software name and version','Assess product impact from design documents']:
+            a=page.locator('a.btn').filter(has_text=label).first
+            a.wait_for();r=ratio(a);assert r>=4.5,r
+            print('BUILDER CONTRAST',width,label,r,flush=True)
+           page.screenshot(path='screenshots/builder-dark.png')
+           browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v307-en-display-${{ matrix.width }}
+          path: screenshots/
+          if-no-files-found: ignore
