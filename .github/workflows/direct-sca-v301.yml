@@ -23,35 +23,64 @@ jobs:
           echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $RUNNER_TEMP/cosign" | sha256sum -c -
           chmod 755 "$RUNNER_TEMP/cosign"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Verify upstream signatures, prepare and run both engines once on the retained public Alpine fixture
+      - name: Verify actual immutable image and complete the authenticated loopback integration once
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD:$PWD/candidate-multi" python3 - <<'PY'
-          import pathlib, tempfile, subprocess, gzip, json, sys
+          import pathlib, tempfile, subprocess, gzip, json, sys, hashlib, multiprocessing, http.client, time
           sys.path.insert(0,'candidate-multi')
           import sca_extension as s, runner
+          from direct_bridge import serve
           s.install()
+          token='q'*43
+          def request(port,path,body=b'',headers=None,header_only=False):
+           c=http.client.HTTPConnection('127.0.0.1',port,timeout=300)
+           h={'Origin':'https://vulnclear.com','X-VC-Token':token,'Content-Length':str(len(body)),**(headers or {})}
+           if header_only:
+            c.putrequest('POST',path);[c.putheader(k,v) for k,v in h.items()];c.endheaders()
+           else:c.request('POST',path,body=body,headers=h)
+           r=c.getresponse();payload=r.read();c.close();return r.status,json.loads(payload) if payload else None,r.getheader('Access-Control-Allow-Origin')
+          def live(port):
+           for _ in range(100):
+            try:return request(port,'/status')
+            except (OSError,http.client.HTTPException):time.sleep(.1)
+           raise RuntimeError('bridge did not start')
           with tempfile.TemporaryDirectory() as d:
            ref=s.prepare(pathlib.Path(d)/'unused.json')
            fixture='alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc'
            subprocess.run(['docker','pull',fixture],check=True,timeout=180)
-           old=subprocess.check_output(['docker','image','inspect','--format','{{.Id}}',fixture],text=True).strip()
-           try: s.verify_sca_image(old)
-           except (ValueError,RuntimeError): print('VC_REJECT_UNQUALIFIED_IMAGE PASS')
-           else: raise AssertionError('unqualified image accepted')
-           p=pathlib.Path(d)/'alpine.docker.tar'
-           subprocess.run(['docker','save','-o',str(p),fixture],check=True,timeout=180)
-           data=gzip.compress(p.read_bytes())
-           assert len(data)<=runner.MAX
-           result=runner.analyze('alpine.docker.tar.gz',data,False,{'sca':ref})
-           assert all(r['status']=='executed' for r in result['reports']), [(r['engine'],r['status']) for r in result['reports']]
-           assert {r['engine'] for r in result['reports']}=={'syft','trivy'}
-           sy=next(r['result']['report'] for r in result['reports'] if r['engine']=='syft')
-           tr=next(r['result']['report'] for r in result['reports'] if r['engine']=='trivy')
-           a={(p['name'],p['version']) for p in sy['artifacts']}
-           b={(p['Name'],p['Version']) for r in tr['Results'] for p in r.get('Packages',[])}
-           assert a & b and any(n=='busybox' for n,v in a & b)
-           assert result['bundleForV290'] and not result['normalizationUnsupported']
-           assert {r['engine'] for r in result['bundleForV290']['entries']}=={'syft','trivy'}
-           print('VC_SCA_EXECUTED',json.dumps({'image':ref,'input':result['sourceSha256'],'syft':len(a),'trivy':len(b),'common':sorted(a&b),'engines':['syft','trivy'],'versions':s.VERSIONS}))
+           fref=subprocess.check_output(['docker','image','inspect','--format','{{.Id}}',fixture],text=True).strip()
+           # BLint is not executed here; the fixture ID is only an immutable local status anchor.
+           images={'blint':fref,'sca':ref}
+           ports=[47653,47654]
+           ps=[multiprocessing.Process(target=serve,args=(fref,),kwargs={'port':port,'token':token,'images':images,'sca_versions':s.VERSIONS if i==0 else None}) for i,port in enumerate(ports)]
+           for p in ps:p.start()
+           try:
+            a=live(ports[0]);b=live(ports[1])
+            assert a[0]==200 and a[1]['scaVersions']==s.VERSIONS and a[2]=='https://vulnclear.com'
+            assert b[0]==200 and 'scaVersions' not in b[1] and 'syft' not in b[1]['engines'] and 'trivy' not in b[1]['engines'] and 'blint' in b[1]['engines']
+            assert request(ports[0],'/status',headers={'Origin':'https://fixture.invalid'})[0]==403
+            assert request(ports[0],'/status',headers={'X-VC-Token':'x'*43})[0]==403
+            h={'Content-Type':'application/octet-stream','X-VC-Name':'alpine.docker.tar.gz','X-VC-Dynamic':'no','Content-Length':'1024'}
+            # Headers only: rejection must occur before the missing body is read.
+            t=time.monotonic();assert request(ports[1],'/analyze',headers=h,header_only=True)[0]==400;assert time.monotonic()-t<5
+            print('VC_BRIDGE_PREFLIGHT_PASS: verified version advertised, unqualified connector denied before body read, wrong origin and token denied',flush=True)
+            p=pathlib.Path(d)/'alpine.docker.tar';subprocess.run(['docker','save','-o',str(p),fixture],check=True,timeout=180)
+            data=gzip.compress(p.read_bytes());assert len(data)<=runner.MAX
+            del h['Content-Length']
+            status,result,origin=request(ports[0],'/analyze',data,headers=h)
+            assert status==200 and origin=='https://vulnclear.com' and result['protocol']=='vulnclear-direct-local/2' and result['cloudExecution'] is False
+            assert result['inputSha256']==hashlib.sha256(data).hexdigest()
+            assert {r['engine'] for r in result['reports'] if r['status']=='executed'}=={'syft','trivy'}
+            entries=result['bundle']['entries'];assert len(entries)==2 and {r['engine'] for r in entries}=={'syft','trivy'}
+            for e in entries:
+             assert e['inputSha256']==result['inputSha256'];raw=json.loads(e['raw']);assert raw['version']==s.VERSIONS[e['engine']]
+            sy=next(json.loads(e['raw'])['report'] for e in entries if e['engine']=='syft')
+            tr=next(json.loads(e['raw'])['report'] for e in entries if e['engine']=='trivy')
+            a={(p['name'],p['version']) for p in sy['artifacts']}
+            b={(p['Name'],p['Version']) for r in tr['Results'] for p in r.get('Packages',[])}
+            assert a&b and any(n=='busybox' for n,v in a&b)
+            print('VC_BRIDGE_REAL_PASS',json.dumps({'source':result['inputSha256'],'versions':s.VERSIONS,'syft':len(a),'trivy':len(b),'intersection':len(a&b),'receiptCount':len(entries)}),flush=True)
+           finally:
+            for p in ps:p.terminate();p.join(10)
           PY

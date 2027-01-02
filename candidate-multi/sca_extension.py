@@ -136,6 +136,7 @@ if __name__=='__main__':
   images['sca']=prepare(a.prepare_sca)
   with a.prepare_sca.open('x') as f:json.dump(images,f)
  else:
+  sca_versions=None
   try:
    verify_sca_image(images['sca'])
   except (KeyError,ValueError,RuntimeError,subprocess.SubprocessError,OSError,UnicodeError):
@@ -143,6 +144,7 @@ if __name__=='__main__':
    print('Syft/Trivy disabled: prepare a verified new image and manifest before reconnecting.',file=sys.stderr)
   else:
    install()
+   sca_versions=VERSIONS
   from direct_bridge import serve
   for i in images.values():runner.authed_image(i)
-  serve(images['blint'],images=images,allow_dynamic=a.allow_dynamic)
+  serve(images['blint'],images=images,allow_dynamic=a.allow_dynamic,sca_versions=sca_versions)

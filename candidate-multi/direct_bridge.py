@@ -7,9 +7,15 @@ ORIGIN='https://vulnclear.com'
 MAX=runner.MAX_ELF
 TOKEN_RE=re.compile(r'[A-Za-z0-9_-]{43}')
 
-def serve(image,port=PORT,token=None,images=None,allow_dynamic=False):
+def serve(image,port=PORT,token=None,images=None,allow_dynamic=False,sca_versions=None):
  images=images or {"blint":image}
  enabled=tuple(e for e in runner.ALL if runner.GROUP[e] in images and (e not in runner.DYNAMIC or allow_dynamic) and (e!="dependency-track" or "dtrack-server" in images))
+ sca_ready=sca_versions=={'syft':'1.58.0','trivy':'0.77.0'} and {'syft','trivy'}<=set(enabled)
+ def current_sca_ready():
+  if not sca_ready:return False
+  try:runner.authed_image(images['sca']);return True
+  except Exception:return False
+ if not sca_ready:enabled=tuple(e for e in enabled if e not in ('syft','trivy'))
  token=token or secrets.token_urlsafe(32)
  assert TOKEN_RE.fullmatch(token)
  class H(BaseHTTPRequestHandler):
@@ -45,10 +51,13 @@ def serve(image,port=PORT,token=None,images=None,allow_dynamic=False):
     if self.path=='/status':
      if n!=0:raise ValueError('status body')
      runner.authed_image(image)
-     data=json.dumps({'protocol':'vulnclear-direct-local/1','engines':list(enabled),'dynamicAllowed':allow_dynamic,'cloudExecution':False}).encode();self.reply(200,data);return
+     ready=current_sca_ready()
+     visible=enabled if ready else tuple(e for e in enabled if e not in ('syft','trivy'))
+     data=json.dumps({'protocol':'vulnclear-direct-local/1','engines':list(visible),'dynamicAllowed':allow_dynamic,'cloudExecution':False,**({'scaVersions':sca_versions} if ready else {})}).encode();self.reply(200,data);return
     if self.path=='/analyze':
      names=self.headers.get_all('X-VC-Name') or []; dyn=self.headers.get_all('X-VC-Dynamic') or []
      if len(names)!=1 or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}',names[0]) or names[0] in ('.','..') or dyn not in (['yes'],['no']) or (dyn==['yes'] and not allow_dynamic) or not 1<=n<=runner.MAX or self.headers.get_all('Content-Type')!=['application/octet-stream']:raise ValueError('format or consent')
+     if names[0].lower().endswith(('.docker.tar','.docker.tar.gz')) and not current_sca_ready():raise ValueError('SCA update required')
      deadline=time.monotonic()+120;b=bytearray();left=n
      while left:
       remaining=deadline-time.monotonic()
@@ -85,3 +94,4 @@ def serve(image,port=PORT,token=None,images=None,allow_dynamic=False):
  server=HTTPServer(('127.0.0.1',port),H);print(f'http://127.0.0.1:{server.server_port}/',flush=True);server.serve_forever()
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--images',type=pathlib.Path,required=True);p.add_argument('--allow-dynamic',action='store_true');a=p.parse_args();images=json.loads(a.images.read_text());image=images['blint'];[runner.authed_image(i) for i in images.values()];serve(image,images=images,allow_dynamic=a.allow_dynamic)
+
