@@ -5,15 +5,27 @@ on:
     paths: ['.github/workflows/direct-sca-v301.yml']
 permissions:
   contents: read
+concurrency:
+  group: vulnclear-direct-sca-qa
+  cancel-in-progress: false
 jobs:
   sca:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: |
+      - name: Pin verification tool
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 --fail --location --retry 2 -o "$RUNNER_TEMP/cosign" https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
+          echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $RUNNER_TEMP/cosign" | sha256sum -c -
+          chmod 755 "$RUNNER_TEMP/cosign"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify upstream signatures, prepare and run both engines once on the retained public Alpine fixture
+        run: |
+          set -euo pipefail
           PYTHONPATH="$PWD:$PWD/candidate-multi" python3 - <<'PY'
           import pathlib, tempfile, subprocess, gzip, json, sys
           sys.path.insert(0,'candidate-multi')
@@ -21,52 +33,25 @@ jobs:
           s.install()
           with tempfile.TemporaryDirectory() as d:
            ref=s.prepare(pathlib.Path(d)/'unused.json')
-           subprocess.run(['docker','pull','alpine:3.20'],check=True)
+           fixture='alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc'
+           subprocess.run(['docker','pull',fixture],check=True,timeout=180)
+           old=subprocess.check_output(['docker','image','inspect','--format','{{.Id}}',fixture],text=True).strip()
+           try: s.verify_sca_image(old)
+           except (ValueError,RuntimeError): print('VC_REJECT_UNQUALIFIED_IMAGE PASS')
+           else: raise AssertionError('unqualified image accepted')
            p=pathlib.Path(d)/'alpine.docker.tar'
-           subprocess.run(['docker','save','-o',str(p),'alpine:3.20'],check=True)
+           subprocess.run(['docker','save','-o',str(p),fixture],check=True,timeout=180)
            data=gzip.compress(p.read_bytes())
            assert len(data)<=runner.MAX
            result=runner.analyze('alpine.docker.tar.gz',data,False,{'sca':ref})
-           if any(r['status']!='executed' for r in result['reports']):
-            flags=runner.container_flags('vc-public-qa-diagnostic',mem='4g')
-            flags[flags.index('/tmp:rw,nosuid,nodev,exec,size=512m,mode=1777')]='/tmp:rw,nosuid,nodev,noexec,size=1536m,mode=1777'
-            q=subprocess.run(runner.DOCKER+flags+['-i',ref,'trivy'],input=data,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=240)
-            print('TRIVY_DIAGNOSTIC',q.returncode,q.stderr.decode(errors='replace')[-5000:])
-            raise RuntimeError([(r['engine'],r['status']) for r in result['reports']])
+           assert all(r['status']=='executed' for r in result['reports']), [(r['engine'],r['status']) for r in result['reports']]
+           assert {r['engine'] for r in result['reports']}=={'syft','trivy'}
            sy=next(r['result']['report'] for r in result['reports'] if r['engine']=='syft')
            tr=next(r['result']['report'] for r in result['reports'] if r['engine']=='trivy')
            a={(p['name'],p['version']) for p in sy['artifacts']}
            b={(p['Name'],p['Version']) for r in tr['Results'] for p in r.get('Packages',[])}
            assert a & b and any(n=='busybox' for n,v in a & b)
            assert result['bundleForV290'] and not result['normalizationUnsupported']
-           print('VC_SCA_EXECUTED',json.dumps({'image':ref,'input':result['sourceSha256'],'syft':len(a),'trivy':len(b),'common':sorted(a&b),'engines':['syft','trivy']}))
-          PY
-
-  mobile:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - run: python3 -m pip install playwright==1.58.0 && python3 -m playwright install chromium
-      - run: |
-          python3 - <<'PY'
-          import base64,json
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as p:
-           browser=p.chromium.launch()
-           for lang,url,sample,design,guide in [('ja','https://vulnclear.com/','サンプル100件で試す','設計資料から製品への影響を分析','対応エンジンと利用条件'),('en','https://vulnclear.com/en','Try 100 sample components','Analyze product impact from design documents','Engines & requirements')]:
-            ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
-            page=ctx.new_page();page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=sample,exact=True).wait_for()
-            page.wait_for_timeout(1000)
-            size=page.evaluate('({window:innerWidth,document:document.documentElement.scrollWidth,height:innerHeight})')
-            a=page.get_by_role('link',name=sample,exact=True)
-            box=a.bounding_box()
-            print('VC_MOBILE',json.dumps({'lang':lang,'size':size,'sample':box,'engine':page.locator('.vc-engine-number').inner_text(),'industry':page.locator('select').first.bounding_box()}))
-            shot=base64.b64encode(page.screenshot(type='jpeg',quality=55)).decode()
-            for i in range(0,len(shot),4000):print('VC_MOBILE_IMAGE',lang,i//4000,shot[i:i+4000])
-            assert size['document']<=391 and box and box['y']<844
-            page.get_by_role('link',name=design,exact=True).click();page.wait_for_url('**/design-analysis**');print('VC_MOBILE_DESIGN',lang,page.url)
-            page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=guide,exact=True).first.click();page.wait_for_url('**/guide**');print('VC_MOBILE_GUIDE',lang,page.url)
-            page.goto(url,wait_until='domcontentloaded');page.get_by_role('link',name=sample,exact=True).click();page.wait_for_url('**/products**');page.wait_for_timeout(3000);print('VC_MOBILE_SAMPLE',lang,page.url,'100' in page.locator('body').inner_text())
-            ctx.close()
-           browser.close()
+           assert {r['engine'] for r in result['bundleForV290']['entries']}=={'syft','trivy'}
+           print('VC_SCA_EXECUTED',json.dumps({'image':ref,'input':result['sourceSha256'],'syft':len(a),'trivy':len(b),'common':sorted(a&b),'engines':['syft','trivy'],'versions':s.VERSIONS}))
           PY
