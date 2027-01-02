@@ -1,0 +1,93 @@
+name: v307 live responsive and workflow readback
+on:
+  push:
+    branches: ['qa/v305-five-browser']
+    paths: ['.github/workflows/live-ui-v307.yml']
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+        width: [390, 768, 820, 834, 1024, 1280]
+    steps:
+      - name: Install browser test runtime
+        run: |
+          python3 -m pip install playwright==1.58.0
+          python3 -m playwright install chromium
+      - name: Real public site, no request interception
+        env:
+          LANG_CODE: ${{ matrix.lang }}
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import os,pathlib,time,json,re
+          width=int(os.environ['WIDTH']); en=os.environ['LANG_CODE']=='en'
+          base='https://vulnclear.com'; lang='?lang=en' if en else ''
+          t=lambda j,e:e if en else j
+          pathlib.Path('screenshots').mkdir(exist_ok=True)
+          with sync_playwright() as pw:
+           browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':width,'height':844 if width==390 else 1180 if width<1100 else 900})
+           home=base+('/en' if en else '/')
+           for attempt in range(100):
+            page.goto(home,wait_until='domcontentloaded',timeout=60000)
+            try:
+             page.locator('#home-official-engines').get_by_text(t('公式解析エンジン18系統を統合対象に','18 official analysis engines targeted for integration'),exact=True).wait_for(timeout=5000)
+             break
+            except Exception:
+             if attempt==99:raise
+             time.sleep(10)
+           assert page.locator('#home-product-examples').is_visible()
+           page.locator('#home-official-engines').screenshot(path='screenshots/home.png')
+           page.goto(base+'/design-analysis'+lang)
+           sample=page.locator('#design-sample');sample.wait_for()
+           b=sample.bounding_box()
+           assert b['y']+b['height']<page.viewport_size['height'],(width,b)
+           assert b['x']>=0 and b['x']+b['width']<=width+1
+           page.screenshot(path='screenshots/design-start.png')
+           start=time.monotonic();sample.click()
+           page.locator('.vc-design-progress [aria-current=step]').wait_for()
+           page.locator('#design-result').get_by_text(t('まず何を確認すべきか','What to verify first')).wait_for(timeout=300000)
+           assert 'lodash' in page.locator('#design-result').inner_text()
+           assert 'CVE-' in page.locator('#design-result').inner_text()
+           result=page.locator('#design-result').inner_text()
+           page.locator('#design-result').screenshot(path='screenshots/design-result.png')
+           print('DESIGN',width,en,round(time.monotonic()-start,1),result[:250])
+           page.goto(base+'/archive?from=2026-12-04&to=2027-01-02&kind=news'+('&lang=en' if en else ''))
+           mode=page.get_by_label(t('対象業界','Industry'))
+           # select by value, not locale labels
+           for m in ['general','finance','medical','general']:
+            mode.select_option(value=m)
+            if m!='general':
+             only=page.get_by_label(t('この業界のみ','This industry only'))
+             only.check()
+            expect=page.get_by_text(re.compile(t('該当資料数','Matching reference records')))
+            expect.wait_for(timeout=90000)
+            text=page.locator('main').inner_text()
+            assert (t('医療・IVDの追加条件','Additional healthcare / IVD filters') in text)==(m=='medical')
+            print('ARCHIVE',width,en,m,expect.inner_text(),page.locator('article h3').all_inner_texts()[:3])
+            if m=='finance': page.screenshot(path='screenshots/archive-finance.png')
+           page.goto(base+('/en/search#builder' if en else '/search#builder'))
+           page.get_by_role('button',name='SBOM / VEX',exact=True).click()
+           page.get_by_label(t('画面の配色','Theme')).select_option(value='dark')
+           for label in [t('ソフト名とバージョン','Software name and version'),t('設計資料から製品への影響を分析','Analyze product impact from design documents')]:
+            target=page.locator('a.btn').filter(has_text=label).first
+            target.wait_for()
+            ratio=target.evaluate("""el=>{const rgb=s=>s.match(/[0-9.]+/g).slice(0,3).map(Number);const l=a=>a.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);const a=l(rgb(getComputedStyle(el).color)),b=l(rgb(getComputedStyle(el).backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}""")
+            assert ratio>=4.5,ratio
+            print('CONTRAST',width,en,label,ratio)
+           page.screenshot(path='screenshots/builder-dark.png')
+           browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v307-${{ matrix.lang }}-${{ matrix.width }}
+          path: screenshots/
+          if-no-files-found: ignore
