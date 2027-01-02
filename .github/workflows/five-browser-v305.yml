@@ -8,7 +8,7 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -84,13 +84,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install playwright==1.58.0
-          python3 -m playwright install chromium
+          command -v google-chrome
+          google-chrome --version
           if [ "$ENGINE" = auditable-info ]; then
             docker build -f native/Dockerfile.blint -t vc-five-blint native
             docker image inspect --format '{{.Id}}' vc-five-blint > blint-image-id
           fi
-          PYTHONPATH=.:candidate-multi python3 - <<'PY'
-          import os,pathlib,json,sys,subprocess,urllib.request,re,hashlib
+          PYTHONPATH=.:candidate-multi python3 -u - <<'PY'
+          import os,pathlib,json,sys,subprocess,urllib.request,re,hashlib,select,time
           from playwright.sync_api import sync_playwright
           engine=os.environ['ENGINE']
           name=pathlib.Path('fixture-name').read_text().strip()
@@ -100,31 +101,37 @@ jobs:
           child=subprocess.Popen([sys.executable,'-c','import json,sys; sys.path.insert(0,"candidate-multi"); import five_extension; from direct_bridge import serve; images=json.loads(sys.argv[1]);five_extension.install(images);serve(next(iter(images.values())),images=images)',json.dumps(images)],stdout=subprocess.PIPE,text=True)
           html="""<!doctype html><input id=code type=password><button id=connect>Connect</button><input id=file type=file disabled><pre id=out></pre><script type=module>import {connectMulti,runDirectMulti} from '/official-direct-local.mjs';let token;const q=id=>document.getElementById(id);q('connect').onclick=async()=>{try{token=q('code').value;const c=await connectMulti(token,AbortSignal.timeout(20000));q('file').disabled=false;q('out').textContent=JSON.stringify(c)}catch(e){q('out').textContent='not executed: '+e.message}};q('file').onchange=async()=>{q('out').textContent='running';try{const r=await runDirectMulti(q('file').files[0],token,{signal:AbortSignal.timeout(720000)});q('out').textContent=JSON.stringify(r)}catch(e){q('out').textContent='not executed: '+e.message}};</script>"""
           try:
+           assert select.select([child.stdout],[],[],30)[0], 'connector startup timeout'
            assert child.stdout.readline().strip()=='http://127.0.0.1:47653/'
+           print('BRIDGE_READY',engine,flush=True)
            with urllib.request.urlopen('http://127.0.0.1:47653/') as r:token=re.search(r'<pre>([A-Za-z0-9_-]{43})</pre>',r.read().decode()).group(1)
            with sync_playwright() as pw:
-            browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+            browser=pw.chromium.launch(channel='chrome',headless=True,args=['--no-sandbox'])
             context=browser.new_context();page=context.new_page()
             try:context.grant_permissions(['local-network-access'],origin='https://vulnclear.com')
             except Exception:pass
             import time
             pathlib.Path("screenshots").mkdir(exist_ok=True)
             section=page.locator('#official-engine-direct')
-            for attempt in range(120):
-             page.goto('https://vulnclear.com/products#official-engine-direct',wait_until='domcontentloaded',timeout=60000)
-             try:
-              section.get_by_text('追加5系統のローカル接続設定').wait_for(timeout=6000)
-              break
-             except Exception:
-              if attempt==119:raise
-              time.sleep(10)
+            page.on('response',lambda r: print('LOCAL_HTTP',r.url.split('/')[-1],r.status,flush=True) if r.url.startswith('http://127.0.0.1:47653/') else None)
+            page.goto('https://vulnclear.com/products?lang=ja#official-engine-direct',wait_until='domcontentloaded',timeout=60000)
+            section.get_by_text('追加5系統のローカル接続設定').wait_for(timeout=30000)
+            print('PUBLIC_UI_READY',page.url,flush=True)
+            page.wait_for_timeout(1200)
             section.locator('input[type=password]').fill(token)
             section.get_by_role('button',name='接続',exact=True).click()
             section.get_by_text('ローカル接続済み',exact=True).wait_for(timeout=30000)
+            print('PAIRED',engine,flush=True)
             assert engine in section.get_by_text('接続済みエンジン：',exact=False).inner_text() if section.get_by_text('接続済みエンジン：',exact=False).count() else engine in section.inner_text()
             section.locator('input[type=file]').set_input_files({'name':name,'mimeType':'application/octet-stream','buffer':data})
             result=section.get_by_role('region',name='公式エンジン解析結果')
-            result.wait_for(timeout=730000)
+            print('FILE_SELECTED',engine,flush=True)
+            try:
+             result.or_(section.get_by_role('alert')).wait_for(timeout=180000)
+             assert result.is_visible(), 'production UI error: '+section.get_by_role('alert').inner_text()
+            except Exception:
+             page.screenshot(path='screenshots/failure-'+engine+'.png')
+             raise
             digest=hashlib.sha256(data).hexdigest()
             assert ('SHA-256: '+digest) in result.inner_text()
             assert result.get_by_text(engine+': 実行結果あり',exact=False).count()>=1
