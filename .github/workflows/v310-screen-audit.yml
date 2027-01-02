@@ -1,0 +1,79 @@
+name: VulnClear v310 public screen audit
+on:
+  push:
+    branches: [qa/v305-five-browser]
+    paths: ['.github/workflows/v310-screen-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ja, en]
+        width: [390, 768, 820, 834, 1024, 1280]
+    timeout-minutes: 10
+    steps:
+      - run: pip install playwright
+      - name: Read only actual public screens
+        env:
+          UI_LANG: ${{ matrix.lang }}
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json,os, pathlib
+          en=os.environ['UI_LANG']=='en';width=int(os.environ['WIDTH'])
+          base='https://vulnclear.com'
+          routes=['/','/search','/watchlist','/archive','/regulatory','/incidents','/medical-cves','/focus','/coverage','/coverage/overview','/products','/design-analysis','/it-assets','/quality','/guide','/specification','/about','/diary','/codex-review']
+          translated={'/','/search','/incidents','/medical-cves','/diary','/codex-review'}
+          output=[]
+          with sync_playwright() as p:
+            b=p.chromium.launch(channel='chrome',headless=True)
+            ctx=b.new_context(viewport={'width':width,'height':850})
+            page=ctx.new_page()
+            for route in routes:
+              url=base+(('/en'+(route if route!='/' else '')) if en and route in translated else route+('?lang=en' if en else ''))
+              row={'route':route,'url':url}
+              try:
+                response=page.goto(url,wait_until='domcontentloaded',timeout=35000)
+                page.locator('body').wait_for(timeout=10000)
+                row['http']=response.status
+                for theme in ['Light','Dark']:
+                  select=page.get_by_role('combobox',name='Color theme' if en else '画面の配色')
+                  if select.count():
+                    try: select.first.select_option(label=theme if en else ('ライト' if theme=='Light' else 'ダーク'),timeout=3000)
+                    except Exception as ex: row[theme+'_theme_error']=str(ex)[:160]
+                  result=page.evaluate("""() => ({title:document.title,h1:[...document.querySelectorAll('h1')].map(x=>x.innerText),htmlLang:document.documentElement.lang,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,visibleMain:!!document.querySelector('main'),missingButtonNames:[...document.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width&&!(b.innerText.trim()||b.getAttribute('aria-label')||b.getAttribute('aria-labelledby')||b.title)).length})""")
+                  row[theme]=result
+                page.keyboard.press('Tab')
+                row['keyboardFocus']=page.evaluate('()=>document.activeElement?.tagName')
+                if route=='/it-assets':
+                  try:
+                    button=page.get_by_role('button',name='Try 100 fictional IT assets' if en else '架空のIT資産100台で試す')
+                    button.click()
+                    heading=page.get_by_role('heading',name='Fictional demo · Review first 30 assets' if en else '架空デモ · まず30台を確認')
+                    try: heading.wait_for(timeout=4000); row['itFirstClick']=True
+                    except: row['itFirstClick']=False; button.click(); heading.wait_for(timeout=10000)
+                    page.get_by_role('button',name='View remaining assets' if en else '残りの資産を見る').click()
+                    row['itRemaining']=page.get_by_text('30 assets shown' if en else '30台を表示',exact=True).is_visible()
+                    heading.scroll_into_view_if_needed()
+                    page.screenshot(path='it-'+str(width)+'.png')
+                  except Exception as ex: row['it_error']=str(ex)[:400]
+                if route=='/':
+                  page.screenshot(path='home-'+str(width)+'.png')
+              except Exception as ex: row['error']=str(ex)[:400]
+              output.append(row)
+              print(json.dumps(row,ensure_ascii=False),flush=True)
+            pathlib.Path('screen-audit.json').write_text(json.dumps(output,ensure_ascii=False,indent=2))
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-audit-${{ matrix.lang }}-${{ matrix.width }}
+          path: |
+            screen-audit.json
+            *.png
+          retention-days: 3
